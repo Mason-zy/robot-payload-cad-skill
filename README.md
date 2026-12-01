@@ -101,7 +101,7 @@ The Skill should inspect first and ask only for decision-critical facts it canno
 The generic four-hole plate only tests the CAD environment. Its dimensions are placeholders and are **not** a Unitree mounting interface.
 
 ```powershell
-.robot-payload-cad\.venv\Scripts\python.exe <skill-dir>\\scripts\\create_demo_mount.py --output .\\artifacts\\demo-mount
+.robot-payload-cad\.venv\Scripts\python.exe <skill-dir>\scripts\create_demo_mount.py --output .\\artifacts\\demo-mount
 ```
 
 Open STEP in FreeCAD; open STL in OrcaSlicer or another mesh viewer.
