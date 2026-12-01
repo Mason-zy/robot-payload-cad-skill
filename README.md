@@ -2,36 +2,36 @@
 
 Agent-neutral Skill for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots.
 
-**Core stack:** build123d / OpenCascade + MuJoCo + mesh processing + local validation scripts. SolidWorks is optional. The Skill follows the open Agent Skills directory format and is not tied to one AI agent vendor.
+**Default stack:** build123d / OpenCascade + MuJoCo + mesh processing + two external MCP servers. SolidWorks is optional. The Skill follows the open Agent Skills directory format and is not tied to one AI agent vendor.
 
 ## What it provides
 
-- Guided engineering intake: inspect local files and official sources before asking for missing dimensions.
+- Guided engineering intake: inspect files and official sources before asking the user for missing dimensions.
 - Headless parametric CAD with build123d/OpenCascade.
-- Incremental CAD authoring, rendering, measurement and STEP/STL export through the external `build123d-mcp`.
-- Deterministic STEP validity, interference and clearance checks.
-- Payload attachment to a derived MJCF without modifying the original robot model.
-- MuJoCo initial-pose and sampled-joint-pose contact scans.
+- Incremental CAD authoring, rendering, measurement and STEP/STL export through build123d-mcp.
+- Robot payload attachment to a derived MJCF model.
+- Static geometry, fit, interference and clearance validation.
+- MuJoCo pose scans, physics simulation, trajectory and contact analysis.
 - CoACD convex decomposition when the platform has a compatible package.
 - STEP review, interactive CAD preview and slicer/layer preview.
 - Provenance and explicit PASS / FAIL / BLOCKED / NOT RUN / APPROXIMATE statuses.
 
-## Install the Skill and complete local runtime
+## Install the Skill and the complete local toolchain
 
-The Skill is agent-neutral. Install it into the skills directory configured by your agent. The default path is a convention, not universal; use `-Destination` if the host expects another directory.
+The installer provisions the Skill, Python runtime, CAD/physics/mesh/report dependencies, caches both MCP servers in isolated uv environments, and attempts to install desktop viewers/slicer where the platform supports installation.
 
 ### Windows
 
 ```powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-.\scripts\install.ps1
+.\\scripts\\install.ps1
 ```
 
-Custom Skill directory:
+Use another Skill discovery directory if the current agent host requires it:
 
 ```powershell
-.\scripts\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad-skill"
+.\\scripts\\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad"
 ```
 
 ### Linux/macOS
@@ -42,79 +42,66 @@ cd robot-payload-cad-skill
 bash ./scripts/install.sh
 ```
 
-Custom Skill directory:
+### What the installer does
 
-```bash
-bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill
-```
+1. Copies the Skill into the selected Agent Skills directory. The default is ~/.agents/skills/robot-payload-cad; the host may use another path.
+2. Creates a project-local environment at .robot-payload-cad/.venv.
+3. Installs Python CAD, geometry, mesh, physics, plotting and PDF dependencies from requirements.txt.
+4. Attempts to install OCP-VSCode preview and CoACD convex decomposition.
+5. Attempts to install FreeCAD (STEP review) and OrcaSlicer (print/layer preview).
+6. Uses uv to cache build123d-mcp.
+7. Uses uv to cache mujoco-mcp-server with mcp<2 in its own isolated tool environment.
+8. Writes a generic MCP configuration fragment to .robot-payload-cad/mcp-config.json.
 
-The installer copies the Skill into the selected directory and provisions the engineering runtime in the current project workspace at `.robot-payload-cad/.venv`. Refresh/restart the agent's Skill discovery after installation.
+The Python environment is isolated in the project workspace. Desktop apps are installed only when the OS package manager supports them. Use -SkipDesktopApps / --skip-desktop-apps or -SkipOptional / --skip-optional to skip optional GUI or preview components.
 
-To skip desktop applications or optional preview packages:
+## MCP architecture
 
-- Windows: `.\scripts\install.ps1 -SkipDesktopApps -SkipOptional`
-- Linux/macOS: `bash ./scripts/install.sh --skip-desktop-apps --skip-optional`
+Two external MCP servers are installed because they have different responsibilities:
 
-## What gets installed
+| MCP server | Purpose |
+|---|---|
+| build123d-mcp | Incremental parametric CAD authoring, preview, measurement, feature inspection, repair, STEP/STL export |
+| mujoco-mcp-server | Load MJCF, simulate, inspect contacts, evaluate trajectories and batch tests |
 
-Core local runtime:
+The servers use separate uv tool environments:
+- build123d-mcp requires MCP SDK v2.
+- The current mujoco-mcp-server uses the older FastMCP API, so its isolated environment is constrained to mcp<2.
+- Do not combine these dependencies into the same Python environment.
 
-- Python 3.12 (3.11 fallback)
-- build123d + OpenCascade
-- MuJoCo Python runtime
-- NumPy + SciPy
-- trimesh
-- PyYAML
-- Matplotlib
-- pypdf for datasheet/drawing text extraction
-- uv for launching external Python MCP packages
+The installer writes a generic config fragment. MCP registration is host-specific: add both entries to the current agent's documented MCP configuration, restart/reload the agent, and verify both servers are connected. The Skill itself is agent-neutral.
 
-Optional/desktop components attempted where supported:
+## Payload attachment and validation scripts
 
-- OCP-VSCode preview integration
-- CoACD convex decomposition
-- FreeCAD for STEP inspection
-- OrcaSlicer for print orientation, supports and layer preview
+The repository includes local Python scripts for deterministic robot-specific preparation:
 
-The setup also runs a package preflight for the external `build123d-mcp` using uv. Desktop apps and optional wheels may be unavailable on some operating systems; the headless CAD and MuJoCo runtime remains usable.
+- scripts/preflight.py — find local CAD/MJCF/datasheet files and check dependencies.
+- scripts/inspect_mjcf.py — inspect actual body, joint and actuator names.
+- scripts/attach_payload.py — copy a robot model tree and attach a payload collision mesh to a derived MJCF.
+- scripts/scan_mujoco_contacts.py — sample supplied qpos states and report payload-related contacts.
+- scripts/create_demo_mount.py — generate a generic four-hole plate for environment smoke testing.
 
-## MCP integrations: external addresses only
-
-MCP server source code is deliberately not bundled in this repository. The Skill uses external project addresses and installs/registers a server only when the current agent host supports MCP and the task needs it.
-
-- **CAD authoring / measurement:** https://github.com/pzfreo/build123d-mcp
-- **Unitree-specific MuJoCo simulation:** https://github.com/ros-claw/unitree-mujoco-mcp
-- **General MuJoCo alternative:** https://github.com/Rongxuan-Zhou/mujoco-mcp-server
-- **Official Unitree MuJoCo models (not an MCP server):** https://github.com/unitreerobotics/unitree_mujoco
-
-See [references/mcp-integrations.md](references/mcp-integrations.md) for selection and installation policy. No third-party MCP server source is copied into this Skill repository.
-
-## Local validation scripts
-
-- `scripts/preflight.py`: discover robot/device files and runtime dependencies.
-- `scripts/validate_step_assembly.py`: exact STEP-vs-STEP static interference and clearance check.
-- `scripts/inspect_mjcf.py`: inspect the actual MuJoCo model bodies, joints and state dimensions.
-- `scripts/attach_payload.py`: copy a robot model asset tree and attach a fixed payload mesh to a derived MJCF.
-- `scripts/scan_mujoco_contacts.py`: initial-pose or sampled-qpos contact scan.
-
-The local scripts are deterministic fallbacks when an MCP host is unavailable. Controller-in-the-loop simulation requires a compatible external controller/MCP or a validated control-sequence runner.
+These scripts do not replace the MCP servers:
+- build123d-mcp authors and measures the CAD.
+- The scripts prepare the robot-specific derived model and reproducible pose scans.
+- mujoco-mcp-server runs physics/trajectory tests and contact analysis.
 
 ## First run
 
 In the folder containing the official robot CAD/MJCF and device information, ask your agent:
 
 ```text
-Use the robot-payload-cad-skill. Inspect my existing Unitree robot and payload files first. Find official model/datasheet assets if needed, tell me what critical dimensions are still missing, then guide me through a concept mount, static fit checks, MuJoCo collision validation, and export.
+Use the robot-payload-cad Skill. Inspect my existing Unitree robot and payload files first. Find official model/datasheet assets if needed, tell me what critical dimensions are still missing, then guide me through a concept mount, static fit checks, MuJoCo collision validation, and export.
 ```
 
-The Skill inspects first and asks only for decision-critical facts it cannot discover. It must not invent hole patterns, thread sizes, mass, tolerances or motion trajectories.
+The Skill should inspect first and ask only for decision-critical facts it cannot discover. It should not invent hole patterns, thread sizes, mass, tolerances or motion trajectories.
 
 ## Demo smoke test
 
 The generic four-hole plate only tests the CAD environment. Its dimensions are placeholders and are **not** a Unitree mounting interface.
 
 ```powershell
-.robot-payload-cad\.venv\Scripts\python.exe <skill-dir>\scripts\create_demo_mount.py --output .\artifacts\demo-mount
+.robot-payload-cad\\.venv\\Scripts\\python.exe <skill-dir>\\scripts\\create_demo_mount.py --output .\\artifacts\\demo-mount
 ```
 
 Open STEP in FreeCAD; open STL in OrcaSlicer or another mesh viewer.
@@ -138,4 +125,4 @@ Open STEP in FreeCAD; open STL in OrcaSlicer or another mesh viewer.
 - A valid CAD model does not prove strength, fatigue, vibration resistance, printability or physical fit.
 - Physical trial-fit and engineering review remain required before manufacturing/use.
 
-See [SKILL.md](SKILL.md), [references/agent-installation.md](references/agent-installation.md), and [references/mcp-integrations.md](references/mcp-integrations.md).
+See SKILL.md, references/agent-installation.md, and references/mcp-integrations.md.
