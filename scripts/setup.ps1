@@ -66,6 +66,7 @@ if ($LASTEXITCODE -ne 0) { throw "Runtime import check failed." }
 
 # Cache both external MCP packages in isolated uv tool environments.
 $Uv=Join-Path $Venv "Scripts\uv.exe"
+if (-not (Test-Path $Uv)) { throw "uv executable not found in the provisioned Python environment." }
 if (Test-Path $Uv) {
   & $Uv tool run --python 3.12 build123d-mcp@latest --version
   if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp." }
