@@ -40,7 +40,7 @@ Default language: follow the user; use Chinese when the user uses Chinese.
   
       bash <skill-dir>/scripts/setup.sh --workspace .
 
-- Read references/guided-intake.md and references/model-discovery.md as needed.
+- Read references/guided-intake.md, references/model-discovery.md, references/visualization.md, and references/validation-boundaries.md as needed.
 
 ### 1. Discover robot and device data
 
