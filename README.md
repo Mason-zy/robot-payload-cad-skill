@@ -25,7 +25,7 @@ The installer provisions the Skill, Python runtime, CAD/physics/mesh/report depe
 ```powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-.\scripts\install.ps1
+.\scripts\install.ps1 -Workspace "D:\robot-payload-project"
 ```
 
 Use another Skill discovery directory if the current agent host requires it:
@@ -39,13 +39,13 @@ Use another Skill discovery directory if the current agent host requires it:
 ```bash
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-bash ./scripts/install.sh
+bash ./scripts/install.sh --workspace /path/to/robot-payload-project
 ```
 
 ### What the installer does
 
 1. Copies the Skill into the selected Agent Skills directory. The default is ~/.agents/skills/robot-payload-cad; the host may use another path.
-2. Creates a project-local environment at .robot-payload-cad/.venv.
+2. Creates a project-local environment at .robot-payload-cad/.venv under the selected workspace. Pass -Workspace / --workspace to point at your robot CAD project; omit it only when running the installer from that project root.
 3. Installs Python CAD, geometry, mesh, physics, plotting and PDF dependencies from requirements.txt.
 4. Attempts to install OCP-VSCode preview and CoACD convex decomposition.
 5. Attempts to install FreeCAD (STEP review) and OrcaSlicer (print/layer preview).
