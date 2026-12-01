@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DESTINATION="${HOME}/.agents/skills/robot-payload-cad"
 WORKSPACE="."
 SKIP_RUNTIME=0
@@ -13,7 +14,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 mkdir -p "$DESTINATION"
-for item in "$SCRIPT_DIR"/* "$SCRIPT_DIR"/.[!.]*; do
+for item in "$REPO_ROOT"/* "$REPO_ROOT"/.[!.]*; do
   [[ -e "$item" ]] || continue
   name="$(basename "$item")"
   case "$name" in .git|.venv|.robot-payload-cad|artifacts|__pycache__) continue;; esac
@@ -21,6 +22,6 @@ for item in "$SCRIPT_DIR"/* "$SCRIPT_DIR"/.[!.]*; do
 done
 echo "Skill installed to: $DESTINATION"
 if [[ "$SKIP_RUNTIME" -eq 0 ]]; then
-  bash "$SCRIPT_DIR/setup.sh" --workspace "$WORKSPACE"
+  bash "$REPO_ROOT/scripts/setup.sh" --workspace "$WORKSPACE"
 fi
-echo "Refresh the current agent's Skill discovery, then use: robot-payload-cad"
+echo "Refresh the current agent's Skill discovery. Skill name: robot-payload-cad"
