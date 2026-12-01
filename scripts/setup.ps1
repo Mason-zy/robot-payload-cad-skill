@@ -72,7 +72,10 @@ if (Test-Path $Uv) {
 
   # The general MuJoCo MCP currently uses the MCP v1 FastMCP API.
   # Keep it isolated with mcp<2; build123d-mcp has its own MCP v2 environment.
+  $PreviousNoRender=$env:MUJOCO_MCP_NO_RENDER
+  $env:MUJOCO_MCP_NO_RENDER="1"
   & $Uv tool run --python 3.12 --with "mcp<2" --from "git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server" mujoco-mcp --help
+  if ($null -eq $PreviousNoRender) { Remove-Item Env:MUJOCO_MCP_NO_RENDER -ErrorAction SilentlyContinue } else { $env:MUJOCO_MCP_NO_RENDER=$PreviousNoRender }
   if ($LASTEXITCODE -ne 0) { Write-Warning "MuJoCo MCP package preflight failed. See references/mcp-integrations.md." }
 
   & $Py (Join-Path $PSScriptRoot "write_mcp_config.py") --uv $Uv --output (Join-Path $EnvRoot "mcp-config.json") --python-version 3.12
