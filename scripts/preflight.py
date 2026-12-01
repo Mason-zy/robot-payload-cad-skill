@@ -14,8 +14,8 @@ EXTS = {
     ".pdf", ".yaml", ".yml", ".csv",
 }
 IGNORED = {".git", "node_modules", ".venv", "__pycache__", ".robot-payload-cad", "artifacts"}
-MODULES = ["build123d", "OCP", "mujoco", "numpy", "scipy", "trimesh", "yaml", "matplotlib", "uv", "ocp_vscode", "coacd"]
-COMMANDS = ["git", "uv", "FreeCAD", "freecad"]
+MODULES = ["build123d", "OCP", "mujoco", "numpy", "scipy", "trimesh", "yaml", "matplotlib", "uv", "ocp_vscode", "coacd", "mcp", "pypdf"]
+COMMANDS = ["git", "uv", "FreeCAD", "freecad", "OrcaSlicer", "orcaslicer"]
 
 def main():
     parser = argparse.ArgumentParser()
