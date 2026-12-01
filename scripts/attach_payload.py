@@ -70,8 +70,21 @@ def main():
         if worldbody is None: raise SystemExit("MJCF has no <worldbody> element")
         xmlroot.insert(list(xmlroot).index(worldbody),asset)
 
+    # MuJoCo resolves mesh file paths relative to compiler.meshdir when set.
+    compiler=xmlroot.find("compiler")
+    meshdir=(compiler.get("meshdir","") if compiler is not None else "")
+    asset_root=(derived.parent/meshdir).resolve() if meshdir else derived.parent.resolve()
+    try:
+        asset_root.relative_to(out)
+    except ValueError:
+        raise SystemExit("The MJCF meshdir resolves outside the derived model directory. Copy the mesh assets into the model tree or adjust meshdir before attaching a payload.")
+    payload_dir=asset_root/"payload_assets"
+    payload_dir.mkdir(parents=True,exist_ok=True)
+    collision_dst=payload_dir/collision.name
+    shutil.copy2(collision,collision_dst)
+
     collision_asset=f"{a.payload_name}_collision_mesh"
-    collision_rel=Path(__import__("os").path.relpath(collision_dst,derived.parent)).as_posix()
+    collision_rel=Path(__import__("os").path.relpath(collision_dst,asset_root)).as_posix()
     ET.SubElement(asset,"mesh",{"name":collision_asset,"file":collision_rel,"scale":" ".join(map(str,scale))})
 
     visual_asset=collision_asset
@@ -81,7 +94,7 @@ def main():
         visual_dst=payload_dir/visual.name
         shutil.copy2(visual,visual_dst)
         visual_asset=f"{a.payload_name}_visual_mesh"
-        visual_rel=Path(__import__("os").path.relpath(visual_dst,derived.parent)).as_posix()
+        visual_rel=Path(__import__("os").path.relpath(visual_dst,asset_root)).as_posix()
         ET.SubElement(asset,"mesh",{"name":visual_asset,"file":visual_rel,"scale":" ".join(map(str,scale))})
 
     parent=None
