@@ -48,7 +48,7 @@ Default language: follow the user; use Chinese when the user uses Chinese.
 
 - Prefer existing agent tools/MCP connections if they already provide the required CAD or simulation operations.
 - If CAD MCP tools are missing, use the external build123d MCP project: https://github.com/pzfreo/build123d-mcp
-- If Unitree-specific MuJoCo tools are missing, inspect the external Unitree MuJoCo MCP project: https://github.com/shaoxiang/unitree-mujoco-mcp
+- If Unitree-specific MuJoCo tools are missing, inspect the external Unitree MuJoCo MCP project: https://github.com/ros-claw/unitree-mujoco-mcp
 - A general-purpose MuJoCo MCP alternative is https://github.com/Rongxuan-Zhou/mujoco-mcp-server
 - These are external projects. Do not copy or vendor their server source into this Skill repository. Install from their own published instructions/package addresses, then configure the current agent host using its own documented MCP mechanism.
 - Do not install every MCP server blindly. Select the minimum required tools: build123d MCP for CAD authoring/measurement; Unitree or generic MuJoCo MCP for simulation/contact analysis. The local Python scripts remain the fallback and provide reproducible batch checks.
@@ -183,16 +183,16 @@ If the exact robot STEP model is missing, do not claim robot-level fit validatio
 
 ### 7. Dynamic collision validation with MuJoCo
 
-Dynamic validation is optional and requires a compatible MJCF robot model.
+Dynamic validation is required before claiming that a module is safe across robot motion. It requires a compatible MJCF robot model and either a supplied joint-pose trajectory or a verified controller/gait. Without those inputs, report dynamic validation as BLOCKED.
 
 1. Inspect the selected MJCF with scripts/inspect_mjcf.py. Confirm the actual attachment body, mesh assets, units, joints, actuators, nq, nv, and nu.
-2. Create a derived copy of the complete model asset directory. Never edit the original model.
+2. Choose a derived output directory outside the source model directory. Never edit the original model.
 3. Convert the payload collision mesh to the model's length units (MuJoCo uses metres). For a build123d STL exported in millimetres, use a scale of 0.001 only after confirming the source unit.
 4. Use a simplified convex collision proxy. MuJoCo mesh collision uses convex geometry; decompose concave payloads with CoACD when available, or use conservative primitives. Keep visual and collision meshes separate when useful.
 5. Use scripts/attach_payload.py to attach the collision/visual mesh as a fixed child of the inspected body in the derived MJCF. Confirm the body name, transform, mesh scale, and asset paths. Never modify the source MJCF.
 6. Supply payload mass and inertia only when they are sourced or calculated in the correct frame. If missing, run geometry-only/kinematic checks and explicitly mark dynamic mass properties as BLOCKED or APPROXIMATE.
 7. Run an initial-pose contact check first.
-8. For a kinematic pose scan, provide a CSV with time (optional) and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. Run scripts/scan_mujoco_contacts.py. This evaluates only the sampled poses; it is not a dynamic controller simulation.
+8. For an initial-pose check, run scripts/scan_mujoco_contacts.py without --poses. For a kinematic pose scan, provide a CSV with time (optional) and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. This evaluates only the sampled poses; it is not a dynamic controller simulation.
 9. For controller-in-the-loop simulation, supply a real controller or a control CSV with time and ctrl_0 ... ctrl_N columns, plus a validated initial state. Run the actual MuJoCo integration loop and record contacts over time.
 10. Focus reports on payload-vs-robot contacts; separately identify expected ground/foot contacts. A negative contact distance indicates penetration; a positive distance may be a contact within the configured margin.
 11. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
