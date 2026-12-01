@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 WORKSPACE="."
+SKIP_DESKTOP_APPS=0
+SKIP_OPTIONAL=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --workspace) WORKSPACE="$2"; shift 2 ;;
+    --skip-desktop-apps) SKIP_DESKTOP_APPS=1; shift ;;
+    --skip-optional) SKIP_OPTIONAL=1; shift ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
 ROOT="$(cd "$WORKSPACE" && pwd)"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_ROOT="$ROOT/.robot-payload-cad"
 VENV="$ENV_ROOT/.venv"
 mkdir -p "$ENV_ROOT"
@@ -22,11 +27,27 @@ if [[ ! -x "$VENV/bin/python" ]]; then
   fi
 fi
 "$VENV/bin/python" -m pip install --upgrade pip
-"$VENV/bin/python" -m pip install build123d mujoco numpy scipy trimesh pyyaml matplotlib uv
-if ! "$VENV/bin/python" -m pip install coacd; then
-  echo "WARNING: CoACD unavailable; use verified primitive/convex collision proxies." >&2
+"$VENV/bin/python" -m pip install -r "$REPO_ROOT/requirements.txt"
+"$VENV/bin/python" -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv, mcp; from mcp.server import MCPServer; print('CAD, MuJoCo, reporting and MCP imports: OK')"
+"$VENV/bin/python" -c "import runpy; runpy.run_path(r'$REPO_ROOT/mcp_server/server.py', run_name='mcp_server_import_check'); print('Robot Payload MCP server import: OK')"
+
+if [[ "$SKIP_OPTIONAL" -eq 0 ]]; then
+  "$VENV/bin/python" -m pip install ocp-vscode || echo "WARNING: OCP viewer unavailable; use FreeCAD/STEP." >&2
+  "$VENV/bin/python" -m pip install coacd || echo "WARNING: CoACD unavailable; use conservative primitive/convex collision proxies." >&2
 fi
-if ! "$VENV/bin/python" -m pip install ocp-vscode; then
-  echo "WARNING: OCP-VSCode preview unavailable; use STEP export and a STEP-capable viewer." >&2
+
+if [[ "$SKIP_DESKTOP_APPS" -eq 0 ]]; then
+  if command -v brew >/dev/null 2>&1; then
+    command -v FreeCAD >/dev/null 2>&1 || brew install --cask freecad || echo "WARNING: FreeCAD desktop install failed." >&2
+    command -v orcaslicer >/dev/null 2>&1 || brew install --cask orcaslicer || echo "WARNING: OrcaSlicer desktop install failed." >&2
+  elif command -v apt-get >/dev/null 2>&1; then
+    if command -v sudo >/dev/null 2>&1; then
+      command -v freecad >/dev/null 2>&1 || sudo apt-get install -y freecad || echo "WARNING: FreeCAD install failed." >&2
+    fi
+    if command -v flatpak >/dev/null 2>&1; then
+      flatpak install --user -y flathub com.orcaslicer.OrcaSlicer || echo "WARNING: OrcaSlicer Flatpak install failed." >&2
+    fi
+  fi
 fi
-"$VENV/bin/python" "$(dirname "$0")/preflight.py" --root "$ROOT" --json
+
+"$VENV/bin/python" "$REPO_ROOT/scripts/preflight.py" --root "$ROOT" --json
