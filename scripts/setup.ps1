@@ -43,7 +43,7 @@ $Py=Join-Path $Venv "Scripts\python.exe"
 & $Py -m pip install --upgrade pip
 if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
 & $Py -m pip install -r (Join-Path $RepoRoot "requirements.txt")
-if ($LASTEXITCODE -ne 0) { throw "Core CAD/simulation/MCP dependency installation failed." }
+if ($LASTEXITCODE -ne 0) { throw "Core CAD/simulation dependency installation failed." }
 
 # Optional capabilities improve the workflow but have platform-specific wheels.
 if (-not $SkipOptional) {
