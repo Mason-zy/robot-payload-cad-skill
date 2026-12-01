@@ -1,0 +1,7 @@
+# Core headless CAD + simulation + MCP runtime
+build123d[ocp-vscode]>=0.13,<0.14
+mujoco>=4.0,<5
+trimesh>=4.6,<5
+PyYAML>=6,<7
+pypdf>=5,<7
+mcp[cli]>=2,<3
