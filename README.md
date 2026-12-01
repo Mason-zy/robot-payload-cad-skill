@@ -10,11 +10,11 @@ Agent-neutral Skill for headless parametric CAD and simulation of payload module
 - Guide missing engineering inputs without inventing dimensions, hole patterns, threads, mass, tolerances or material properties.
 - Install the local CAD, geometry, mesh, physics and reporting dependencies into a project-local Python environment.
 - Create parametric CAD and export STEP/STL; prepare collision proxies for MuJoCo.
-- Perform static geometry checks and sampled-pose collision checks.
+- Attach a payload to a derived MJCF, scan supplied joint poses for contacts, and distinguish kinematic scans from dynamic simulation.
 - Explain how to view STEP, STL/GLB, and MuJoCo outputs.
 - Keep a provenance ledger and clearly label PASS / FAIL / BLOCKED / NOT RUN / APPROXIMATE.
 
-## Install the Skill
+## Install the Skill and runtime
 
 The Skill is agent-neutral. Install the folder into the skills directory configured by the AI agent you use. The common default below is only an example; some hosts use a different path.
 
@@ -40,25 +40,15 @@ cd robot-payload-cad-skill
 bash ./scripts/install.sh
 ```
 
-The installer copies the Skill to the chosen directory and then installs the local engineering runtime in the current project workspace. If your agent host has a different skills-directory convention, pass that directory explicitly. Refresh/restart the agent's skill discovery after installation.
+The installer copies the Skill to the selected directory and installs the local engineering runtime in the current project workspace. If your agent host has a different skills-directory convention, pass that directory explicitly. Refresh/restart the agent's Skill discovery after installation.
 
-## Install the complete local runtime
+If you already copied the Skill manually, install the runtime separately:
 
-If you only copied the Skill manually, run the runtime installer from your engineering project:
+Windows: `powershell -ExecutionPolicy Bypass -File <skill-dir>\\scripts\\setup.ps1 -Workspace .`
 
-Windows:
+Linux/macOS: `bash <skill-dir>/scripts/setup.sh --workspace .`
 
-```powershell
-powershell -ExecutionPolicy Bypass -File <skill-dir>\scripts\setup.ps1 -Workspace .
-```
-
-Linux/macOS:
-
-```bash
-bash <skill-dir>/scripts/setup.sh --workspace .
-```
-
-The runtime is isolated at `.robot-payload-cad/.venv` and includes:
+The runtime is isolated at `.robot-payload-cad/.venv` and installs:
 
 - build123d + OpenCascade: parametric solid CAD and STEP exchange.
 - MuJoCo: robot physics, forward kinematics and contact computation.
@@ -74,14 +64,14 @@ FreeCAD is an optional desktop review application and is not required for headle
 
 ## MCP integrations (external projects; not bundled)
 
-MCP server source code is deliberately not copied into this repository. Use the links below and install only the server(s) needed by the current agent host:
+MCP server source code is deliberately not copied into this repository. Use the addresses in [references/mcp-integrations.md](references/mcp-integrations.md) and install only the server(s) needed by the current agent host:
 
 - CAD authoring / measurement: https://github.com/pzfreo/build123d-mcp
 - Unitree-specific MuJoCo integration: https://github.com/shaoxiang/unitree-mujoco-mcp
 - General MuJoCo simulation alternative: https://github.com/Rongxuan-Zhou/mujoco-mcp-server
 - Official Unitree MuJoCo models (not an MCP server): https://github.com/unitreerobotics/unitree_mujoco
 
-The Skill should inspect available MCP tools first. If an MCP server is missing, it should install/configure it using that project's own instructions when the agent host supports safe configuration. Otherwise it should give the exact repository address and host-specific setup steps. Local Python scripts remain the fallback.
+The Skill checks for existing MCP tools first. If one is missing, it should install/configure the external server using its own current instructions when host configuration is safely discoverable. Otherwise it gives the exact address and minimal setup steps. Local Python scripts remain the fallback.
 
 ## First run
 
@@ -91,7 +81,7 @@ In the robot project folder, ask your agent:
 Use the robot-payload-cad Skill. Inspect my existing Unitree robot and payload files first. Find official model/datasheet assets if needed, tell me what critical dimensions are still missing, then guide me through a concept mount, static fit checks, MuJoCo collision validation, and export.
 ```
 
-The Skill must inspect first and ask only for decision-critical facts that cannot be found in local files or official sources.
+The Skill inspects first and asks only for decision-critical facts that cannot be found in local files or official sources.
 
 ## Demo smoke test
 
@@ -101,7 +91,7 @@ The generic four-hole plate only tests the CAD environment. Its dimensions are p
 .robot-payload-cad\.venv\Scripts\python.exe <skill-dir>\scripts\create_demo_mount.py --output .\artifacts\demo-mount
 ```
 
-Open the STEP file in FreeCAD or another STEP-capable CAD viewer; open STL in a slicer or mesh viewer.
+Open STEP in FreeCAD or another STEP-capable CAD viewer; open STL in a slicer or mesh viewer.
 
 ## Validation boundaries
 
