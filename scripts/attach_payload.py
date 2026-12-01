@@ -53,10 +53,6 @@ def main():
 
     collision=Path(a.collision_mesh).resolve()
     if not collision.is_file(): raise SystemExit(f"Collision mesh not found: {collision}")
-    payload_dir=out/"payload_assets"
-    payload_dir.mkdir(parents=True,exist_ok=True)
-    collision_dst=payload_dir/collision.name
-    shutil.copy2(collision,collision_dst)
     scale=vec(a.mesh_scale,3,"--mesh-scale")
     pos=vec(a.pos_m,3,"--pos-m")
     quat=vec(a.quat,4,"--quat")
