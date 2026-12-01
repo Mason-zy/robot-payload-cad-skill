@@ -184,10 +184,7 @@ Dynamic validation is optional and requires a compatible MJCF robot model.
 9. Focus reports on payload-vs-robot contacts; separately identify expected ground/foot contacts. A negative contact distance indicates penetration; a positive distance may be a contact within the configured margin.
 10. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
 
-Use:
-- scripts/inspect_mjcf.py
-- scripts/attach_payload.py
-- scripts/scan_mujoco_contacts.py
+Use scripts/inspect_mjcf.py to inspect the actual model. For payload attachment and contact scanning, create a derived MJCF and a dedicated runner for the selected robot/controller. Do not assume a generic script can safely rewrite arbitrary MJCF files.
 
 MuJoCo references:
 - https://mujoco.readthedocs.io/en/stable/python.html
@@ -226,7 +223,7 @@ After exporting, tell the user exactly where files were written and how to open 
 
 - STEP: FreeCAD (if installed) or another CAD viewer. SolidWorks is not required.
 - GLB/STL: the user's local/browser 3D viewer (for example their show3d app) or another mesh viewer.
-- build123d live preview: optionally install ocp-viewer in the project venv, run python -m ocp_viewer, and send the shape with from ocp_viewer import show; show(shape).
+- build123d live preview: install a currently maintained build123d-compatible viewer only after checking its current package instructions; otherwise export STEP and open it in FreeCAD.
 - MJCF/XML: python -m mujoco.viewer --mjcf <path-to-model.xml> when the installed MuJoCo distribution includes the classic viewer; alternatively use MuJoCo Studio/Live with a self-contained XML/MJZ package.
 - HTML report: open the generated report path in a browser.
 
