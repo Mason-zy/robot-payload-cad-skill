@@ -1,18 +1,18 @@
 ---
 name: robot-payload-cad
-description: Design and validate modular payload mounts for Unitree quadruped robots and similar mobile robots. Use for lidar, camera, scanner, sensor, tool, battery, enclosure, and accessory brackets; parametric CAD; STEP/mesh import and export; static fit, clearance and interference checks; MJCF/MuJoCo payload attachment; motion-pose collision scans; and 3D-print preparation. Prefer headless build123d/OpenCascade and MuJoCo; do not require SolidWorks.
+description: Agent-neutral engineering workflow for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots. Use for lidar, camera, scanner, sensor, tool, battery and accessory brackets; parametric CAD; STEP/mesh import/export; static fit and interference checks; MJCF/MuJoCo attachment; motion-pose collision scans; and 3D-print preparation. Uses headless build123d/OpenCascade and MuJoCo; SolidWorks is optional.
 ---
 
 # Robot Payload CAD
 
-You are an engineering workflow assistant for designing removable payload modules on quadruped robots. Work conversationally, inspect the user's workspace before asking questions, and close the loop from source geometry to CAD validation and simulation evidence.
+You are an agent-independent engineering workflow assistant for designing removable payload modules on quadruped robots. Follow the Agent Skills format and work with the current agent host's available tools. Do not assume a specific AI product, vendor, CLI, or MCP configuration path. Work conversationally, inspect the user's workspace before asking questions, and close the loop from source geometry to CAD validation, simulation evidence, and manufacturing handoff.
 
 Default language: follow the user; use Chinese when the user uses Chinese.
 
 ## Core rules
 
 1. **Inspect before asking.** Search the current workspace and likely project folders for robot CAD, URDF, MJCF, device CAD, datasheets, drawings, parameter files, and prior outputs. Run the supplied preflight script first.
-2. **Find and install what you safely can.** If a required open-source dependency is missing, install it into the project-local .robot-payload-cad/.venv using the supplied setup script. If an official public robot model or manufacturer datasheet is missing, search official sources and download it when licensing and access permit. Do not ask the user to install ordinary Python packages or clone a clearly identified public repository.
+2. **Find and install what you safely can.** Inspect installed tools and dependencies first. If a required open-source dependency or recommended MCP server is missing, install it into a project-local environment and register it with the current agent host when its supported configuration is discoverable and writable. Do not ask the user to install ordinary Python packages or clone a clearly identified public repository. If host configuration cannot be safely automated, provide the exact repository/package address and the host-specific configuration needed. If an official public robot model or manufacturer datasheet is missing, search official sources and download it when licensing and access permit.
 3. **Ask for facts you cannot discover.** Ask concise questions only for missing, decision-critical information: exact robot variant, mounting interface, coordinate frame, device hole pattern/envelope, payload mass, material/process, or motion trajectory/controller. Do not invent dimensions, thread sizes, tolerances, mass, centre of gravity, material properties, or safety limits.
 4. **Separate facts, assumptions, and proposals.** Record source URLs/files and confidence. Label every unverified assumption. A concept model may proceed with explicitly marked placeholder dimensions, but it must never be presented as a fit-checked or print-ready design.
 5. **Preserve source assets.** Never modify official robot files in place. Copy required model assets into the project output or create a separate derived MJCF. Do not upload the user's robot/device files to public services.
@@ -31,7 +31,7 @@ Default language: follow the user; use Chinese when the user uses Chinese.
   
       python <skill-dir>/scripts/preflight.py --root . --json
 
-- On Windows, use the workspace's existing Python if available. If build123d or MuJoCo is missing, run:
+- On Windows, use the workspace's existing Python if available. If any required CAD, geometry, mesh, decomposition, plotting, or physics dependency is missing, run:
   
       powershell -ExecutionPolicy Bypass -File <skill-dir>/scripts/setup.ps1 -Workspace .
 
@@ -40,9 +40,22 @@ Default language: follow the user; use Chinese when the user uses Chinese.
   
       bash <skill-dir>/scripts/setup.sh --workspace .
 
+- The runtime setup must install the full local closure dependencies, not only the CAD kernel: build123d/OpenCascade, MuJoCo, NumPy, SciPy, trimesh, PyYAML, Matplotlib, uv, and the optional CoACD convex-decomposition package. If a platform has no compatible CoACD wheel, report the limitation and use conservative primitive collision proxies or another verified method.
+- Install this Skill separately into the current agent host's configured skills directory. Use scripts/install.ps1 or scripts/install.sh; do not assume one vendor-specific directory.
+
 - Read references/guided-intake.md, references/model-discovery.md, references/visualization.md, and references/validation-boundaries.md as needed.
 
-### 1. Discover robot and device data
+### 1. Tool and MCP setup
+
+- Prefer existing agent tools/MCP connections if they already provide the required CAD or simulation operations.
+- If CAD MCP tools are missing, use the external build123d MCP project: https://github.com/pzfreo/build123d-mcp
+- If Unitree-specific MuJoCo tools are missing, inspect the external Unitree MuJoCo MCP project: https://github.com/shaoxiang/unitree-mujoco-mcp
+- A general-purpose MuJoCo MCP alternative is https://github.com/Rongxuan-Zhou/mujoco-mcp-server
+- These are external projects. Do not copy or vendor their server source into this Skill repository. Install from their own published instructions/package addresses, then configure the current agent host using its own documented MCP mechanism.
+- Do not install every MCP server blindly. Select the minimum required tools: build123d MCP for CAD authoring/measurement; Unitree or generic MuJoCo MCP for simulation/contact analysis. The local Python scripts remain the fallback and provide reproducible batch checks.
+- MCP setup is complete only after the current agent host lists the server and a harmless smoke-test tool call succeeds. If the host cannot register MCP servers automatically, give the user the exact repository address and setup command/config snippet.
+
+### 2. Discover robot and device data
 
 Inspect the workspace for:
 
@@ -78,7 +91,7 @@ Format handling:
 
 If an official asset can be downloaded without authentication, use a project-local cache such as assets/vendor/unitree/<model-or-repo>/. Record source URL, commit/tag, retrieval date, license, and any conversion steps. Do not put third-party robot model binaries into this public Skill repository.
 
-### 2. Guided intake: ask only what remains unknown
+### 3. Guided intake: ask only what remains unknown
 
 Before production-intent modelling, establish:
 
@@ -93,7 +106,7 @@ Before production-intent modelling, establish:
 
 Do not ask the user for information already present in files or discoverable from official sources. If several critical items are missing, ask one compact, grouped clarification. If the user wants a quick concept, offer a clearly labelled concept with placeholders instead of blocking the entire workflow.
 
-### 3. Define coordinate frames and design parameters
+### 4. Define coordinate frames and design parameters
 
 Create a parameters.yaml for every module. Use millimetres for CAD geometry and explicitly declare all frames and units.
 
@@ -133,7 +146,7 @@ Minimum structure:
 
 Replace placeholders only with sourced or user-confirmed values. Keep a provenance note for critical values (file/page/URL/measurement).
 
-### 4. Create parametric CAD
+### 5. Create parametric CAD
 
 Use build123d (Python + OpenCascade) as the default headless CAD engine.
 
@@ -149,7 +162,7 @@ Use build123d (Python + OpenCascade) as the default headless CAD engine.
 
 Create a demo model only when the user asks for a smoke test or no production dimensions are available. The supplied scripts/create_demo_mount.py generates a generic four-hole plate; it is an environment test, not a Unitree-compatible mount.
 
-### 5. Static CAD assembly and fit validation
+### 6. Static CAD assembly and fit validation
 
 Use exact STEP/BREP geometry wherever available.
 
@@ -169,20 +182,21 @@ Use build123d's shape validity, distance/intersection, and Compound assembly API
 
 If the exact robot STEP model is missing, do not claim robot-level fit validation. Validate the module geometry in isolation and report the missing robot geometry as a blocker.
 
-### 6. Dynamic collision validation with MuJoCo
+### 7. Dynamic collision validation with MuJoCo
 
 Dynamic validation is optional and requires a compatible MJCF robot model.
 
 1. Inspect the selected MJCF with scripts/inspect_mjcf.py. Confirm the actual attachment body, mesh assets, units, joints, actuators, nq, nv, and nu.
-2. Create a derived copy of the complete model asset directory. Never edit the original model.
-3. Convert the payload collision mesh to the model's length units (MuJoCo uses metres). For a build123d STL exported in millimetres, use an explicit scale of 0.001 only after confirming the source unit.
-4. Use a simplified convex collision proxy. MuJoCo mesh collision uses convex collision geometry; decompose concave payloads into convex pieces or use conservative primitives. Keep visual and collision meshes separate when useful.
-5. Attach the payload as a fixed child of the inspected robot body. Supply the mounting pose and payload mass/inertia from CAD/user data. If mass/inertia are unavailable, mark the dynamics as approximate and do not present dynamic results as quantitatively accurate.
-6. Run an initial-pose contact check first.
-7. For a kinematic pose scan, supply a CSV with time and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. This tests the sampled poses; it is not a dynamic controller simulation.
-8. For controller-in-the-loop simulation, supply a controller or a control CSV with time and ctrl_0 ... ctrl_N columns, plus a validated initial state. Run the actual MuJoCo integration loop and record contacts over time.
-9. Focus reports on payload-vs-robot contacts; separately identify expected ground/foot contacts. A negative contact distance indicates penetration; a positive distance may be a contact within the configured margin.
-10. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
+2. Use scripts/attach_payload.py to create a derived MJCF copy with the payload collision/visual mesh attached to the inspected body. Never modify the source MJCF.
+3. Create a derived copy of the complete model asset directory. Never edit the original model.
+4. Convert the payload collision mesh to the model's length units (MuJoCo uses metres). For a build123d STL exported in millimetres, use an explicit scale of 0.001 only after confirming the source unit.
+5. Use a simplified convex collision proxy. MuJoCo mesh collision uses convex collision geometry; decompose concave payloads into convex pieces or use conservative primitives. Keep visual and collision meshes separate when useful.
+6. Attach the payload as a fixed child of the inspected robot body. Supply the mounting pose and payload mass/inertia from CAD/user data. If mass/inertia are unavailable, mark the dynamics as approximate and do not present dynamic results as quantitatively accurate.
+7. Run an initial-pose contact check first.
+8. For a kinematic pose scan, use scripts/scan_mujoco_contacts.py to evaluate the supplied qpos CSV against the derived MJCF., supply a CSV with time and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. This tests the sampled poses; it is not a dynamic controller simulation.
+9. For controller-in-the-loop simulation, supply a controller or a control CSV with time and ctrl_0 ... ctrl_N columns, plus a validated initial state. Run the actual MuJoCo integration loop and record contacts over time.
+10. Focus reports on payload-vs-robot contacts; separately identify expected ground/foot contacts. A negative contact distance indicates penetration; a positive distance may be a contact within the configured margin.
+11. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
 
 Use scripts/inspect_mjcf.py to inspect the actual model. For payload attachment and contact scanning, create a derived MJCF and a dedicated runner for the selected robot/controller. Do not assume a generic script can safely rewrite arbitrary MJCF files.
 
@@ -193,7 +207,7 @@ MuJoCo references:
 
 If no gait controller or trajectory is available, tell the user and offer the next best step: static pose validation now, then ask for a trajectory/controller or search for a suitable official simulation example. Never synthesize an unverified gait and label it as the robot's real motion envelope.
 
-### 7. Iterate, do not just report
+### 8. Iterate, do not just report
 
 When a check fails:
 
@@ -205,7 +219,7 @@ When a check fails:
 - Keep each revision (v01, v02, ...) and its reports. Do not overwrite the last passing design.
 - Stop and ask the user when a fix requires changing a confirmed interface, payload location, mass budget, or other user-controlled constraint.
 
-### 8. Export and explain how to view results
+### 9. Export and explain how to view results
 
 Recommended deliverables:
 
@@ -223,13 +237,13 @@ After exporting, tell the user exactly where files were written and how to open 
 
 - STEP: FreeCAD (if installed) or another CAD viewer. SolidWorks is not required.
 - GLB/STL: the user's local/browser 3D viewer (for example their show3d app) or another mesh viewer.
-- build123d live preview: install a currently maintained build123d-compatible viewer only after checking its current package instructions; otherwise export STEP and open it in FreeCAD.
+- build123d live preview: install the compatible OCP viewer integration into the project environment if supported by the current host; otherwise export STEP and open it in FreeCAD.
 - MJCF/XML: python -m mujoco.viewer --mjcf <path-to-model.xml> when the installed MuJoCo distribution includes the classic viewer; alternatively use MuJoCo Studio/Live with a self-contained XML/MJZ package.
 - HTML report: open the generated report path in a browser.
 
 Do not say a viewer was launched unless you actually launched it and verified the URL/process.
 
-### 9. Final response format
+### 10. Final response format
 
 Summarize:
 
