@@ -75,7 +75,7 @@ If the agent supports Skills but not MCP, use build123d Python and the bundled s
 
 Use build123d-mcp for feature-by-feature CAD construction and previews. Use scripts/attach_payload.py to create a derived MJCF with the payload mesh attached. Use mujoco-mcp-server for simulation, trajectory and contact analysis. Use scripts/scan_mujoco_contacts.py for reproducible sampled-qpos contact checks and as a fallback when MCP tools are unavailable.
 
-Do not install a second MuJoCo MCP by default. The Unitree-specific MCP listed in references/mcp-integrations.md is optional when its current robot-specific control features are needed.
+Do not install a second MuJoCo MCP by default. Use the official Unitree MuJoCo model/controller repository for robot-specific control inputs; do not add another simulator MCP unless a verified missing capability requires it.
 
 ## 2. Discover robot and device data
 
