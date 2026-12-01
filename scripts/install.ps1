@@ -1,5 +1,5 @@
 param(
-  [string]$Destination = (Join-Path $HOME ".agents\skills\robot-payload-cad-skill"),
+  [string]$Destination = (Join-Path $HOME ".agents\skills\robot-payload-cad"),
   [string]$Workspace = ".",
   [switch]$SkipRuntime,
   [switch]$SkipDesktopApps,
@@ -23,6 +23,6 @@ if (-not $SkipRuntime) {
 }
 
 Write-Host "Refresh the current agent's Skill discovery."
-Write-Host "Skill name: robot-payload-cad-skill"
+Write-Host "Skill name: robot-payload-cad"
 Write-Host "Runtime: $(Join-Path $WorkspaceRoot '.robot-payload-cad')"
 Write-Host "External MCP addresses are listed in references\mcp-integrations.md; no MCP server source is bundled here."
