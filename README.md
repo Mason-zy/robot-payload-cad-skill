@@ -25,13 +25,13 @@ The installer provisions the Skill, Python runtime, CAD/physics/mesh/report depe
 ```powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-.\\scripts\\install.ps1
+.\scripts\install.ps1
 ```
 
 Use another Skill discovery directory if the current agent host requires it:
 
 ```powershell
-.\\scripts\\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad"
+.\scripts\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad"
 ```
 
 ### Linux/macOS
@@ -101,7 +101,7 @@ The Skill should inspect first and ask only for decision-critical facts it canno
 The generic four-hole plate only tests the CAD environment. Its dimensions are placeholders and are **not** a Unitree mounting interface.
 
 ```powershell
-.robot-payload-cad\\.venv\\Scripts\\python.exe <skill-dir>\\scripts\\create_demo_mount.py --output .\\artifacts\\demo-mount
+.robot-payload-cad\.venv\Scripts\python.exe <skill-dir>\\scripts\\create_demo_mount.py --output .\\artifacts\\demo-mount
 ```
 
 Open STEP in FreeCAD; open STL in OrcaSlicer or another mesh viewer.
