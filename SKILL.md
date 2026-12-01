@@ -198,7 +198,7 @@ Required checks:
 - Assembly transforms are recorded and reproducible.
 - Report mass only when material density or measured mass is available.
 
-Use build123d-mcp's import, measure, validate, compare and export tools. Confirm the current upstream tool names from its tool list rather than guessing. Comparisons use saved coordinates; ensure assembly transforms have already been applied. Intentional mating contact must be separated from prohibited collision checks.
+Use build123d-mcp's import, measure, validate, compare and export tools. Confirm the current upstream tool names from its tool list rather than guessing. Comparisons use saved coordinates; ensure assembly transforms have already been applied. Intentional mating contact must be separated from prohibited collision checks. If MCP is unavailable, use scripts/validate_step_assembly.py with a keep-out STEP that excludes intentional mounting-contact regions.
 
 If the exact robot STEP model is missing, do not claim robot-level fit validation. Validate the module geometry in isolation and report robot fit as BLOCKED.
 
