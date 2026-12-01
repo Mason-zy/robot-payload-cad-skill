@@ -1,6 +1,6 @@
 # robot-payload-cad-skill
 
-Agent-neutral Skill for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots.
+Agent-neutral Skill following the [Agent Skills specification](https://agentskills.io/specification) for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots.
 
 **Default stack:** build123d / OpenCascade + MuJoCo + mesh processing + two external MCP servers. SolidWorks is optional. The Skill follows the open Agent Skills directory format and is not tied to one AI agent vendor.
 
