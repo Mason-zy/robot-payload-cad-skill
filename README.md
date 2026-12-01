@@ -76,6 +76,7 @@ The installer writes a generic config fragment. MCP registration is host-specifi
 The repository includes local Python scripts for deterministic robot-specific preparation:
 
 - scripts/preflight.py — find local CAD/MJCF/datasheet files and check dependencies.
+- scripts/validate_step_assembly.py — exact STEP-vs-STEP static interference and clearance fallback.
 - scripts/inspect_mjcf.py — inspect actual body, joint and actuator names.
 - scripts/attach_payload.py — copy a robot model tree and attach a payload collision mesh to a derived MJCF.
 - scripts/scan_mujoco_contacts.py — sample supplied qpos states and report payload-related contacts.
