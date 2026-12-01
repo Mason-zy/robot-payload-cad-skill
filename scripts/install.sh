@@ -2,7 +2,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-DESTINATION="${HOME}/.agents/skills/robot-payload-cad"
+DESTINATION="${HOME}/.agents/skills/robot-payload-cad-skill"
 WORKSPACE="."
 SKIP_RUNTIME=0
 while [[ $# -gt 0 ]]; do
@@ -24,4 +24,4 @@ echo "Skill installed to: $DESTINATION"
 if [[ "$SKIP_RUNTIME" -eq 0 ]]; then
   bash "$REPO_ROOT/scripts/setup.sh" --workspace "$WORKSPACE"
 fi
-echo "Refresh the current agent's Skill discovery. Skill name: robot-payload-cad"
+echo "Refresh the current agent's Skill discovery. Skill name: robot-payload-cad-skill"
