@@ -29,7 +29,7 @@ cd robot-payload-cad-skill
 Choose another skills directory when required:
 
 ```powershell
-.\scripts\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad"
+.\scripts\install.ps1 -Destination "$HOME/.my-agent/skills/robot-payload-cad-skill"
 ```
 
 Linux/macOS:
