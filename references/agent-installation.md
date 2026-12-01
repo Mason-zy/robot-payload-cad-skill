@@ -6,30 +6,30 @@ This repository follows the open Agent Skills directory format. The Skill is not
 
 Windows:
 
-```powershell
+\`\`\`powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
 .\scripts\install.ps1
-```
+\`\`\`
 
 Linux/macOS:
 
-```bash
+\`\`\`bash
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
 bash ./scripts/install.sh
-```
+\`\`\`
 
 If the host uses a non-default Skill directory, pass it explicitly:
 
-- Windows: `.scriptsinstall.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad-skill"`
-- Linux/macOS: `bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill`
+- Windows: \`.\scripts\install.ps1 -Destination "C:\\path\\to\\agent\\skills\\robot-payload-cad-skill"\`
+- Linux/macOS: \`bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill\`
 
-The default is `~/.agents/skills/robot-payload-cad-skill`, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
+The default is \`~/.agents/skills/robot-payload-cad-skill\`, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
 
 ## Runtime installed
 
-The installer provisions a project-local environment at `.robot-payload-cad/.venv` with:
+The installer provisions a project-local environment at \`.robot-payload-cad/.venv\` with:
 
 - build123d + OpenCascade for parametric B-Rep CAD
 - MuJoCo for robot kinematics, physics and contacts
@@ -47,19 +47,19 @@ It also attempts to install:
 - FreeCAD for STEP inspection
 - OrcaSlicer for print/layer preview
 
-If an optional package or desktop app is unavailable on the current OS, the installer reports the gap. The headless CAD and MuJoCo runtime remains available.
+If a desktop app or optional wheel cannot be installed on the current OS, the installer reports the gap. The headless CAD and MuJoCo runtime remains available.
 
 ## MCP setup
 
-MCP server source code is not bundled in this repository. The Skill lists the external project addresses in `references/mcp-integrations.md`.
+MCP server source code is not bundled in this repository. The Skill lists external project addresses in \`references/mcp-integrations.md\`.
 
-- The CAD authoring MCP can be cached by the runtime installer using `uv tool run`.
+- The CAD authoring MCP can be cached by the runtime installer using \`uv tool run\`.
 - The Unitree-specific MuJoCo MCP should be installed only when its current model/controller support is required.
 - The agent should inspect the current host's MCP documentation and register external servers using that host's supported mechanism.
 - Do not assume a vendor-specific JSON key, CLI command or config path. Never silently overwrite existing MCP configuration.
 - Verify that the server appears in the agent's tool list and run a harmless inspection call before relying on it.
 
-If the host does not support MCP, use the bundled Python scripts for STEP validation, MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible external controller/MCP or an explicit control sequence.
+If the host does not support MCP, use the local Python scripts for STEP validation, MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible external controller/MCP or an explicit control sequence.
 
 ## Security and engineering boundary
 
