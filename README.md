@@ -9,8 +9,8 @@ Agent-neutral Skill for headless parametric CAD and simulation of payload module
 - Inspect local robot/device CAD, MJCF/URDF, datasheets and drawings before asking the user.
 - Guide missing engineering inputs without inventing dimensions, hole patterns, threads, mass, tolerances or material properties.
 - Install the local CAD, geometry, mesh, physics and reporting dependencies into a project-local Python environment.
-- Create parametric CAD and export STEP/STL; prepare collision proxies for MuJoCo.
-- Attach a payload to a derived MJCF, scan supplied joint poses for contacts, and distinguish kinematic scans from dynamic simulation.
+- Create parametric CAD and export STEP/STL; run exact STEP static interference/clearance checks; prepare collision proxies for MuJoCo.
+- Attach a payload to a derived MJCF, scan supplied joint poses for contacts, and distinguish kinematic scans from dynamic simulation. 
 - Explain how to view STEP, STL/GLB, and MuJoCo outputs.
 - Keep a provenance ledger and clearly label PASS / FAIL / BLOCKED / NOT RUN / APPROXIMATE.
 
