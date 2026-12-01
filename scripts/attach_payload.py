@@ -56,6 +56,10 @@ def main():
     scale=vec(a.mesh_scale,3,"--mesh-scale")
     pos=vec(a.pos_m,3,"--pos-m")
     quat=vec(a.quat,4,"--quat")
+    if any(v <= 0 for v in scale):
+        raise SystemExit("--mesh-scale values must all be positive.")
+    if abs(sum(v*v for v in quat)-1.0) > 1e-3:
+        raise SystemExit("--quat must be a normalized MuJoCo quaternion.")
 
     tree=ET.parse(derived)
     xmlroot=tree.getroot()
@@ -105,7 +109,13 @@ def main():
     if a.mass_kg is not None or a.diaginertia_kgm2:
         if a.mass_kg is None or not a.diaginertia_kgm2:
             raise SystemExit("Provide both --mass-kg and --diaginertia-kgm2, or neither.")
+        if a.mass_kg <= 0:
+            raise SystemExit("--mass-kg must be positive.")
         inertia=vec(a.diaginertia_kgm2,3,"--diaginertia-kgm2")
+        if any(v <= 0 for v in inertia):
+            raise SystemExit("Principal inertia values must be positive.")
+        if inertia[0]+inertia[1] < inertia[2] or inertia[0]+inertia[2] < inertia[1] or inertia[1]+inertia[2] < inertia[0]:
+            raise SystemExit("Principal inertia values violate rigid-body triangle inequalities.")
         cog=vec(a.cog_m,3,"--cog-m")
         ET.SubElement(payload,"inertial",{
             "pos":" ".join(map(str,cog)),
@@ -125,8 +135,15 @@ def main():
         })
     ET.indent(tree,space="  ")
     tree.write(derived,encoding="utf-8",xml_declaration=True)
+
+    # Compile the derived model before reporting success. This catches broken
+    # XML, missing mesh references, invalid geoms and incompatible body edits.
+    import mujoco
+    compiled=mujoco.MjModel.from_xml_path(str(derived))
+
     result={
         "source_mjcf":str(source),"derived_mjcf":str(derived),
+        "compiled":True,"nq":compiled.nq,"nv":compiled.nv,"nu":compiled.nu,"ngeom":compiled.ngeom,
         "parent_body":a.parent_body,"payload_body":a.payload_name,
         "collision_mesh":str(collision_dst),"visual_mesh":str(payload_dir/Path(a.visual_mesh).name) if a.visual_mesh else None,
         "mesh_scale":scale,"pos_m":pos,"quat_wxyz":quat,
