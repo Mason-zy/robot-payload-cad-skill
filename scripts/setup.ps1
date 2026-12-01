@@ -11,32 +11,40 @@ $Venv=Join-Path $EnvRoot ".venv"
 New-Item -ItemType Directory -Force $EnvRoot | Out-Null
 
 # Prefer Python 3.12; use 3.11 when that is the available supported runtime.
+$PythonExe=$null
+$PythonArgs=@()
 $PythonLauncher=Get-Command py -ErrorAction SilentlyContinue
-$PythonArgs=$null
 if ($PythonLauncher) {
   & py -3.12 --version *> $null
-  if ($LASTEXITCODE -eq 0) { $PythonArgs=@("-3.12") }
+  if ($LASTEXITCODE -eq 0) { $PythonExe="py"; $PythonArgs=@("-3.12") }
   else {
     & py -3.11 --version *> $null
-    if ($LASTEXITCODE -eq 0) { $PythonArgs=@("-3.11") }
+    if ($LASTEXITCODE -eq 0) { $PythonExe="py"; $PythonArgs=@("-3.11") }
   }
 }
-if (-not $PythonArgs -and (Get-Command winget -ErrorAction SilentlyContinue)) {
-  Write-Host "Python 3.12 is missing. Attempting user-level installation with Windows Package Manager..."
+if (-not $PythonExe) {
+  $PythonCommand=Get-Command python -ErrorAction SilentlyContinue
+  if ($PythonCommand) {
+    $Version=& $PythonCommand.Source -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+    if ($Version -in @("3.11","3.12")) { $PythonExe=$PythonCommand.Source }
+  }
+}
+if (-not $PythonExe -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+  Write-Host "Python 3.12 is missing. Attempting installation with Windows Package Manager..."
   winget install --id Python.Python.3.12 --exact --silent --accept-package-agreements --accept-source-agreements
   Start-Sleep -Seconds 3
   $PythonLauncher=Get-Command py -ErrorAction SilentlyContinue
   if ($PythonLauncher) {
     & py -3.12 --version *> $null
-    if ($LASTEXITCODE -eq 0) { $PythonArgs=@("-3.12") }
+    if ($LASTEXITCODE -eq 0) { $PythonExe="py"; $PythonArgs=@("-3.12") }
   }
 }
-if (-not $PythonArgs) {
+if (-not $PythonExe) {
   throw "Python 3.12 or 3.11 is required. Automatic installation was unavailable; install Python with the OS package manager and rerun."
 }
 
 if (-not (Test-Path (Join-Path $Venv "Scripts\python.exe"))) {
-  & py @PythonArgs -m venv $Venv
+  & $PythonExe @PythonArgs -m venv $Venv
   if ($LASTEXITCODE -ne 0) { throw "Could not create the private Python environment." }
 }
 $Py=Join-Path $Venv "Scripts\python.exe"
@@ -60,15 +68,7 @@ if ($LASTEXITCODE -ne 0) { throw "Runtime import check failed." }
 $Uv=Join-Path $Venv "Scripts\uv.exe"
 if (Test-Path $Uv) {
   & $Uv tool run --python 3.12 build123d-mcp@latest --version
-  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp." }
-
-  # The general MuJoCo MCP currently uses the MCP v1 FastMCP API.
-  # Keep it in uv's isolated tool environment with mcp<2; build123d-mcp uses MCP v2.
-  & $Uv tool run --python 3.12 --with "mcp<2" --from "git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server" mujoco-mcp --help
-  if ($LASTEXITCODE -ne 0) { Write-Warning "MuJoCo MCP package preflight failed. Check references/mcp-integrations.md and install it manually if required." }
-
-  & $Py (Join-Path $PSScriptRoot "write_mcp_config.py") --uv $Uv --output (Join-Path $EnvRoot "mcp-config.json") --python-version 3.12
-  if ($LASTEXITCODE -ne 0) { throw "Could not write MCP config fragment." }
+  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp and install it when the agent host supports MCP." }
 }
 
 if (-not $SkipDesktopApps) {
