@@ -1,66 +1,95 @@
-# Agent-neutral installation and MCP registration
+# Agent-neutral installation
 
-This repository uses the open Agent Skills folder format. The Skill itself is not tied to a specific model vendor or agent. A compatible agent must be able to read local files and execute scripts. Full tool-assisted operation additionally requires an MCP host that supports local stdio servers.
+This repository follows the open Agent Skills directory format. The Skill content is not tied to a specific model vendor, agent product, CLI or editor. The agent host chooses its own Skill discovery directory and MCP configuration format.
 
-## Install the Skill and its runtime
+## Install
 
 Windows:
 
-```powershell
+§§§powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-.\install.ps1
-```
+.\scripts\install.ps1
+§§§
 
 Linux/macOS:
 
-```bash
+§§§bash
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
-bash ./install.sh
-```
+bash ./scripts/install.sh
+§§§
 
-The installer:
-- Copies the Skill into the common user-level `~/.agents/skills/robot-payload-cad` location (override with `-SkillHome` / `--skill-home`).
-- Creates an isolated Python 3.12 environment outside the Skill directory.
-- Installs build123d/OpenCascade, MuJoCo, trimesh, PyYAML, pypdf and the official MCP Python SDK v2.
-- Attempts to install FreeCAD for interactive STEP inspection (unless skipped).
-- Tests imports and the MCP server module.
-- Attempts MCP registration for detected clients and writes a generic `mcp-config.json` fragment.
+If the host uses a non-default Skill directory:
 
-The Skill directory is portable. If an agent uses a different skill discovery path, copy the folder there or pass that path to the installer. The Agent Skills specification does not mandate one universal installation directory.
+Windows: §.\scripts\install.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad"§
+
+Linux/macOS: §bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad§
+
+The default directory is §~/.agents/skills/robot-payload-cad§, but this is a convention, not a universal requirement. Use the directory documented by the selected agent host.
+
+## What is installed
+
+The installer copies the Skill and provisions a project-local environment at §.robot-payload-cad/.venv§.
+
+Core Python dependencies:
+- build123d and OpenCascade
+- MuJoCo
+- NumPy and SciPy
+- trimesh
+- PyYAML
+- Matplotlib
+- pypdf
+- uv
+- official MCP Python SDK
+
+Additional components attempted:
+- build123d-mcp through §uv tool run§
+- bundled robot-payload-cad MCP server
+- OCP-VSCode preview integration
+- CoACD convex decomposition (platform wheel availability varies)
+- FreeCAD for STEP inspection
+- OrcaSlicer for print/layer preview
+
+If a desktop app or optional wheel cannot be installed on the current OS, the installer reports the gap and keeps the headless CAD/physics runtime available.
 
 ## MCP registration
 
-The MCP server uses local stdio. The generic configuration fragment is written to the runtime directory as `mcp-config.json`:
+The installer attempts to register two local stdio servers:
+- §build123d-mcp§ for incremental CAD authoring, preview, measurement and export.
+- §robot-payload-cad§ for STEP checks, MJCF payload attachment and MuJoCo contact validation.
 
-```json
+It detects selected common host CLIs/configs. Other hosts may use a different config path or wrapper. The generic JSON fragment is written to §.robot-payload-cad/mcp-config.json§:
+
+§§§json
 {
   "mcpServers": {
     "robot-payload-cad": {
       "command": "/absolute/path/to/python",
       "args": ["/absolute/path/to/mcp_server/server.py"],
       "env": {"PYTHONUNBUFFERED": "1"}
+    },
+    "build123d-mcp": {
+      "command": "/absolute/path/to/uv",
+      "args": ["tool", "run", "--python", "3.12", "build123d-mcp@latest"]
     }
   }
 }
-```
+§§§
 
-The installer attempts CLI registration for detected Claude Code and Gemini CLI clients, and JSON registration for detected Claude Desktop, Cursor and Gemini settings files. For other MCP hosts, add the generated entry to that host's MCP configuration. Configuration locations and schema wrappers are host-specific; the MCP server itself is standard.
+Add both entries to the current host's documented MCP config if auto-registration is not supported. For hosts with a CLI-based MCP manager, use its documented stdio registration command. Do not assume all hosts use the same JSON key or config location.
 
-To register into a known JSON config manually:
+After registration:
+1. Restart/reload the agent.
+2. Confirm both MCP servers show as connected.
+3. Call a harmless inspection tool from each.
+4. If a server is disconnected, inspect its launch command and runtime paths before changing configuration.
 
-```powershell
-$Py = "$env:LOCALAPPDATA\robot-payload-cad\.venv\Scripts\python.exe"
-& $Py scripts\register_mcp.py --python $Py --server "$HOME\.agents\skills\robot-payload-cad\mcp_server\server.py" --runtime-dir "$env:LOCALAPPDATA\robot-payload-cad" --target "PATH_TO_AGENT_MCP_CONFIG.json"
-```
+## Security and engineering boundary
 
-After registration, restart/reload the agent and verify that the `robot-payload-cad` server is connected and its tools are visible.
-
-## Agent behavior
-
-- A Skill is instructions and workflow knowledge; it does not itself expose tools.
-- MCP exposes deterministic CAD and simulation operations to the agent.
-- Install both to get the complete workflow.
-- If an agent supports Skills but not MCP, it can still run scripts directly, but the MCP tools will not be available.
-- Never mark a tool as connected solely because a config file was written.
+- MCP servers run locally over stdio and access local file paths.
+- Review the target/output paths before running model conversion or attachment tools.
+- Never modify the original robot MJCF; always write a derived copy.
+- Do not upload private CAD/datasheet assets to public services.
+- A connected MCP server does not mean a model is dimensionally correct or a simulation has passed.
+- Static geometry checks, sampled pose scans, and controller-driven dynamics are separate evidence levels.
