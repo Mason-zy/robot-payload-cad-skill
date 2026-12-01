@@ -207,7 +207,7 @@ If the exact robot STEP model is missing, do not claim robot-level fit validatio
 Dynamic validation requires a compatible MJCF robot model.
 
 1. Inspect the selected MJCF and referenced assets. Confirm actual body names, mesh assets, units, joints, actuators, nq, nv, and nu. Use scripts/inspect_mjcf.py.
-2. Create a derived copy of the complete model asset directory. Never edit the original model.
+2. Create a derived copy of the complete model asset directory. Never edit the original model. If the target body is defined in an included XML file, edit that included file only in the derived copy or flatten the includes before attaching the payload; the helper script does not silently rewrite arbitrary include trees.
 3. Export a payload collision mesh in known units. MuJoCo uses metres. For a build123d STL exported in millimetres, pass an explicit scale of 0.001 0.001 0.001 only after confirming the source unit.
 4. Use simplified convex collision geometry. MuJoCo mesh collision uses convex geometry; a concave mount represented by one mesh may be treated as its convex hull and create false positives. Use CoACD to decompose concave payloads when installed, or use conservative primitives/multiple convex pieces. Keep visual and collision meshes separate when useful.
 5. Attach the payload with scripts/attach_payload.py, using the inspected body name and confirmed mount transform. The script copies the source model tree and writes a derived MJCF. Never modify the source MJCF.
