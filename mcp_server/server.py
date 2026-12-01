@@ -297,7 +297,26 @@ def mujoco_attach_payload_mesh(
         raise FileExistsError(f"Refusing to overwrite non-empty output directory: {out}")
     out.mkdir(parents=True, exist_ok=True)
     model_dir = out / "model"
-    shutil.copytree(src.parent, model_dir, dirs_exist_ok=True)
+    try:
+        output_relative_to_source = out.relative_to(src.parent)
+    except ValueError:
+        output_relative_to_source = None
+
+    def ignore_derived_output(directory: str, names: list[str]) -> set[str]:
+        # If the output directory is nested under the source model folder, omit
+        # its top-level path during copy to avoid recursively copying the output.
+        if output_relative_to_source and Path(directory).resolve() == src.parent:
+            first_output_component = output_relative_to_source.parts[0]
+            if first_output_component in names:
+                return {first_output_component}
+        return set()
+
+    shutil.copytree(
+        src.parent,
+        model_dir,
+        dirs_exist_ok=True,
+        ignore=ignore_derived_output,
+    )
     derived_xml = model_dir / src.name
     if not derived_xml.exists():
         raise FileNotFoundError(f"Copied model XML not found: {derived_xml}")
