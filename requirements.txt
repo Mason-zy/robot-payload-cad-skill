@@ -1,4 +1,4 @@
-# Core headless CAD, robot physics, mesh processing, reports and local MCP tools.
+# Core headless CAD, robot physics, mesh processing, reports and external MCP package launching.
 # Python 3.11+; installers prefer Python 3.12.
 build123d>=0.13,<0.14
 mujoco>=3.3,<5
