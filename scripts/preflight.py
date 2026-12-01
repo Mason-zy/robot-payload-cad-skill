@@ -1,31 +1,63 @@
 #!/usr/bin/env python3
-"""Inspect local robot-payload CAD workspace and Python capabilities."""
+"""Inspect robot-payload CAD assets, local runtime modules and helper executables."""
 from __future__ import annotations
-import argparse, importlib.util, json, os
+import argparse
+import importlib.util
+import json
+import os
+import shutil
 from pathlib import Path
 
-EXTS = {".step", ".stp", ".brep", ".stl", ".obj", ".glb", ".gltf", ".urdf", ".xacro", ".xml", ".mjcf", ".sldprt", ".sldasm", ".pdf", ".yaml", ".yml"}
+EXTS = {
+    ".step", ".stp", ".brep", ".stl", ".obj", ".glb", ".gltf",
+    ".urdf", ".xacro", ".xml", ".mjcf", ".sldprt", ".sldasm",
+    ".pdf", ".yaml", ".yml", ".csv",
+}
+IGNORED = {".git", "node_modules", ".venv", "__pycache__", ".robot-payload-cad", "artifacts"}
+MODULES = ["build123d", "OCP", "mujoco", "numpy", "scipy", "trimesh", "yaml", "matplotlib", "uv", "ocp_vscode", "coacd"]
+COMMANDS = ["git", "uv", "FreeCAD", "freecad"]
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default=".")
-    ap.add_argument("--json", action="store_true")
-    args = ap.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
     root = Path(args.root).resolve()
-    ignored = {".git", "node_modules", ".venv", "__pycache__", ".robot-payload-cad"}
     found = []
-    for p in root.rglob("*"):
-        if any(part in ignored for part in p.parts):
+    for path in root.rglob("*"):
+        if any(part in IGNORED for part in path.parts):
             continue
-        if p.is_file() and p.suffix.lower() in EXTS:
-            found.append({"path": str(p.relative_to(root)), "extension": p.suffix.lower(), "bytes": p.stat().st_size})
-    modules = ["build123d", "OCP", "mujoco", "trimesh", "yaml"]
-    status = {m: importlib.util.find_spec(m) is not None for m in modules}
-    result = {"workspace": str(root), "python": os.sys.version, "modules": status, "files": found,
-              "robot_candidates": [x for x in found if x["extension"] in {".step",".stp",".urdf",".xacro",".xml",".mjcf",".sldprt",".sldasm"}],
-              "device_candidates": [x for x in found if x["extension"] in {".step",".stp",".stl",".obj",".pdf"}]}
-    print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else
-          f"Workspace: {root}\nModules: {status}\nDiscovered files: {len(found)}\n" +
-          "\n".join(x["path"] for x in found))
+        if path.is_file() and path.suffix.lower() in EXTS:
+            found.append({
+                "path": str(path.relative_to(root)),
+                "extension": path.suffix.lower(),
+                "bytes": path.stat().st_size,
+            })
+    modules = {name: importlib.util.find_spec(name) is not None for name in MODULES}
+    commands = {name: shutil.which(name) for name in COMMANDS}
+    result = {
+        "workspace": str(root),
+        "python": os.sys.version,
+        "modules": modules,
+        "commands": commands,
+        "files": found,
+        "robot_candidates": [item for item in found if item["extension"] in {
+            ".step", ".stp", ".urdf", ".xacro", ".xml", ".mjcf", ".sldprt", ".sldasm"
+        }],
+        "device_candidates": [item for item in found if item["extension"] in {
+            ".step", ".stp", ".stl", ".obj", ".pdf"
+        }],
+    }
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+    else:
+        print(f"Workspace: {root}")
+        print(f"Python: {os.sys.version}")
+        print("Modules:", modules)
+        print("Commands:", commands)
+        print(f"Discovered files: {len(found)}")
+        for item in found:
+            print(item["path"])
+
 if __name__ == "__main__":
     main()
