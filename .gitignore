@@ -1,0 +1,5 @@
+.robot-payload-cad/
+artifacts/
+__pycache__/
+*.py[cod]
+.venv/
