@@ -1,7 +1,12 @@
-# Core headless CAD + simulation + MCP runtime
-build123d[ocp-vscode]>=0.13,<0.14
-mujoco>=4.0,<5
+# Core headless CAD, robot physics, mesh processing, reports and local MCP tools.
+# Python 3.11+; installers prefer Python 3.12.
+build123d>=0.13,<0.14
+mujoco>=3.3,<5
+numpy>=1.26
+scipy>=1.13
 trimesh>=4.6,<5
 PyYAML>=6,<7
+matplotlib>=3.9
 pypdf>=5,<7
+uv>=0.7
 mcp[cli]>=2,<3
