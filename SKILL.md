@@ -28,10 +28,10 @@ Default language: follow the user; use Chinese when the user uses Chinese.
 
 The repository installer is the single entry point:
 
-- Windows: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1
-- Linux/macOS: bash ./scripts/install.sh
+- Windows: powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Workspace <robot-project-root>
+- Linux/macOS: bash ./scripts/install.sh --workspace <robot-project-root>
 
-The installer provisions a project-local environment at .robot-payload-cad/.venv and attempts to install/cache:
+The installer copies the Skill into the agent's Skill directory and provisions a project-local environment at .robot-payload-cad/.venv under the selected robot project root. If it is run from the robot project root, the workspace argument can be omitted. It attempts to install/cache:
 
 - Python 3.12 (3.11 fallback) if missing and the platform package manager is available.
 - build123d + OpenCascade for parametric B-Rep CAD.
