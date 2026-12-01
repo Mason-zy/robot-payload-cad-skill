@@ -58,11 +58,11 @@ Use this as an official model/simulation source. Inspect the exact robot variant
 ## Registration policy
 
 1. Run the repository installer. It caches both required MCP packages and writes `.robot-payload-cad/mcp-config.json`.
-2. Inspect the current agent host's MCP documentation and register both entries from that config. Host configuration paths and formats differ; do not assume a vendor-specific path.
+2. The agent should inspect the current host's MCP documentation and register both entries from that config. Back up the existing configuration and preserve unrelated servers. Host configuration paths and formats differ; do not assume a vendor-specific path.
 3. If the host already has a suitable server, inspect its version and avoid duplicate entries.
 4. Back up existing host configuration before editing. Never overwrite unrelated MCP entries.
 5. Reload the agent and verify both servers appear and their tools are callable.
-6. If the host cannot register MCP servers automatically, ask which host/config file to target only after inspecting the available local configuration.
+6. If the host cannot register MCP servers automatically or the configuration target is ambiguous, ask the user one focused question and provide the exact repository/config details.
 7. Never upload private robot/device CAD to external MCP services. Both servers should run locally over stdio.
 
 MCP is a tool transport, not engineering evidence. Final claims must be backed by CAD geometry checks, MuJoCo output, source provenance and stated limitations.
