@@ -47,7 +47,7 @@ if [[ ! -x "$VENV/bin/python" ]]; then "$PYTHON_BIN" -m venv "$VENV"; fi
 # Cache the external CAD MCP package and general MuJoCo MCP in isolated uv tool environments.
 "$VENV/bin/uv" tool run --python 3.12 build123d-mcp@latest --version || echo "WARNING: build123d-mcp preflight failed; see https://github.com/pzfreo/build123d-mcp" >&2
 # This MuJoCo MCP currently uses the MCP v1 FastMCP API; isolate it with mcp<2.
-"$VENV/bin/uv" tool run --python 3.12 --with 'mcp<2' --from git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server mujoco-mcp --help || echo "WARNING: MuJoCo MCP preflight failed; see references/mcp-integrations.md" >&2
+MUJOCO_MCP_NO_RENDER=1 "$VENV/bin/uv" tool run --python 3.12 --with 'mcp<2' --from git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server mujoco-mcp --help || echo "WARNING: MuJoCo MCP preflight failed; see references/mcp-integrations.md" >&2
 "$VENV/bin/python" "$REPO_ROOT/scripts/write_mcp_config.py" --uv "$VENV/bin/uv" --output "$ENV_ROOT/mcp-config.json" --python-version 3.12
 
 if [[ "$SKIP_OPTIONAL" -eq 0 ]]; then
