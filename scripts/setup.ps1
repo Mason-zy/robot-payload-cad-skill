@@ -60,7 +60,15 @@ if ($LASTEXITCODE -ne 0) { throw "Runtime import check failed." }
 $Uv=Join-Path $Venv "Scripts\uv.exe"
 if (Test-Path $Uv) {
   & $Uv tool run --python 3.12 build123d-mcp@latest --version
-  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp and install it when the agent host supports MCP." }
+  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp." }
+
+  # The general MuJoCo MCP currently uses the MCP v1 FastMCP API.
+  # Keep it in uv's isolated tool environment with mcp<2; build123d-mcp uses MCP v2.
+  & $Uv tool run --python 3.12 --with "mcp<2" --from "git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server" mujoco-mcp --help
+  if ($LASTEXITCODE -ne 0) { Write-Warning "MuJoCo MCP package preflight failed. Check references/mcp-integrations.md and install it manually if required." }
+
+  & $Py (Join-Path $PSScriptRoot "write_mcp_config.py") --uv $Uv --output (Join-Path $EnvRoot "mcp-config.json") --python-version 3.12
+  if ($LASTEXITCODE -ne 0) { throw "Could not write MCP config fragment." }
 }
 
 if (-not $SkipDesktopApps) {
