@@ -52,7 +52,7 @@ The installer copies the Skill into the selected directory and provisions the en
 
 To skip desktop applications or optional preview packages:
 
-- Windows: `.scriptsinstall.ps1 -SkipDesktopApps -SkipOptional`
+- Windows: `.\scripts\install.ps1 -SkipDesktopApps -SkipOptional`
 - Linux/macOS: `bash ./scripts/install.sh --skip-desktop-apps --skip-optional`
 
 ## What gets installed
