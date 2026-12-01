@@ -35,7 +35,6 @@ Default language: follow the user; use Chinese when the user uses Chinese.
   
       powershell -ExecutionPolicy Bypass -File <skill-dir>/scripts/setup.ps1 -Workspace .
 
-  Add -WithViewer only when interactive CAD preview is useful.
 - On Linux/macOS use:
   
       bash <skill-dir>/scripts/setup.sh --workspace .
@@ -43,7 +42,7 @@ Default language: follow the user; use Chinese when the user uses Chinese.
 - The runtime setup must install the full local closure dependencies, not only the CAD kernel: build123d/OpenCascade, MuJoCo, NumPy, SciPy, trimesh, PyYAML, Matplotlib, uv, and the optional CoACD convex-decomposition package. If a platform has no compatible CoACD wheel, report the limitation and use conservative primitive collision proxies or another verified method.
 - Install this Skill separately into the current agent host's configured skills directory. Use scripts/install.ps1 or scripts/install.sh; do not assume one vendor-specific directory.
 
-- Read references/guided-intake.md, references/model-discovery.md, references/visualization.md, and references/validation-boundaries.md as needed.
+- Read references/guided-intake.md, references/model-discovery.md, references/mcp-integrations.md, references/visualization.md, and references/validation-boundaries.md as needed.
 
 ### 1. Tool and MCP setup
 
@@ -187,18 +186,23 @@ If the exact robot STEP model is missing, do not claim robot-level fit validatio
 Dynamic validation is optional and requires a compatible MJCF robot model.
 
 1. Inspect the selected MJCF with scripts/inspect_mjcf.py. Confirm the actual attachment body, mesh assets, units, joints, actuators, nq, nv, and nu.
-2. Use scripts/attach_payload.py to create a derived MJCF copy with the payload collision/visual mesh attached to the inspected body. Never modify the source MJCF.
-3. Create a derived copy of the complete model asset directory. Never edit the original model.
-4. Convert the payload collision mesh to the model's length units (MuJoCo uses metres). For a build123d STL exported in millimetres, use an explicit scale of 0.001 only after confirming the source unit.
-5. Use a simplified convex collision proxy. MuJoCo mesh collision uses convex collision geometry; decompose concave payloads into convex pieces or use conservative primitives. Keep visual and collision meshes separate when useful.
-6. Attach the payload as a fixed child of the inspected robot body. Supply the mounting pose and payload mass/inertia from CAD/user data. If mass/inertia are unavailable, mark the dynamics as approximate and do not present dynamic results as quantitatively accurate.
+2. Create a derived copy of the complete model asset directory. Never edit the original model.
+3. Convert the payload collision mesh to the model's length units (MuJoCo uses metres). For a build123d STL exported in millimetres, use a scale of 0.001 only after confirming the source unit.
+4. Use a simplified convex collision proxy. MuJoCo mesh collision uses convex geometry; decompose concave payloads with CoACD when available, or use conservative primitives. Keep visual and collision meshes separate when useful.
+5. Use scripts/attach_payload.py to attach the collision/visual mesh as a fixed child of the inspected body in the derived MJCF. Confirm the body name, transform, mesh scale, and asset paths. Never modify the source MJCF.
+6. Supply payload mass and inertia only when they are sourced or calculated in the correct frame. If missing, run geometry-only/kinematic checks and explicitly mark dynamic mass properties as BLOCKED or APPROXIMATE.
 7. Run an initial-pose contact check first.
-8. For a kinematic pose scan, use scripts/scan_mujoco_contacts.py to evaluate the supplied qpos CSV against the derived MJCF., supply a CSV with time and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. This tests the sampled poses; it is not a dynamic controller simulation.
-9. For controller-in-the-loop simulation, supply a controller or a control CSV with time and ctrl_0 ... ctrl_N columns, plus a validated initial state. Run the actual MuJoCo integration loop and record contacts over time.
+8. For a kinematic pose scan, provide a CSV with time (optional) and qpos_0 ... qpos_N columns in the exact MuJoCo qpos ordering. Run scripts/scan_mujoco_contacts.py. This evaluates only the sampled poses; it is not a dynamic controller simulation.
+9. For controller-in-the-loop simulation, supply a real controller or a control CSV with time and ctrl_0 ... ctrl_N columns, plus a validated initial state. Run the actual MuJoCo integration loop and record contacts over time.
 10. Focus reports on payload-vs-robot contacts; separately identify expected ground/foot contacts. A negative contact distance indicates penetration; a positive distance may be a contact within the configured margin.
 11. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
 
-Use scripts/inspect_mjcf.py to inspect the actual model. For payload attachment and contact scanning, create a derived MJCF and a dedicated runner for the selected robot/controller. Do not assume a generic script can safely rewrite arbitrary MJCF files.
+Scripts available:
+- scripts/inspect_mjcf.py: inspect model body/joint names and state dimensions.
+- scripts/attach_payload.py: create a derived MJCF copy and attach a fixed payload mesh.
+- scripts/scan_mujoco_contacts.py: evaluate supplied qpos samples and report payload contacts.
+
+The attachment helper copies the complete source model directory. Choose an output directory outside the source model directory and review the generated MJCF before simulation.
 
 MuJoCo references:
 - https://mujoco.readthedocs.io/en/stable/python.html
