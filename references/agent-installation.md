@@ -51,7 +51,7 @@ The installer caches two external MCP servers in separate uv environments:
 - build123d-mcp for CAD authoring and measurement
 - mujoco-mcp-server for simulation, trajectory and contact analysis (isolated with mcp<2)
 
-It writes a generic MCP fragment to `.robot-payload-cad/mcp-config.json`. This is not a host-specific config file. Merge the entries into the current agent host's documented MCP configuration without overwriting unrelated servers, then reload and verify both tools.
+It writes a generic MCP fragment to `.robot-payload-cad/mcp-config.json`. This is not a host-specific config file. When the Skill runs, the agent should inspect the current host's documented MCP mechanism, back up the existing config, merge the two entries without overwriting unrelated servers, reload and verify both tools. Ask the user only if the host cannot be identified or safely configured.
 
 ## MCP setup
 
