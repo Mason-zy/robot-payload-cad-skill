@@ -69,7 +69,7 @@ The servers use separate uv tool environments:
 - The current mujoco-mcp-server uses the older FastMCP API, so its isolated environment is constrained to mcp<2.
 - Do not combine these dependencies into the same Python environment.
 
-The installer writes a generic config fragment. MCP registration is host-specific: add both entries to the current agent's documented MCP configuration, restart/reload the agent, and verify both servers are connected. The Skill itself is agent-neutral.
+The installer writes a generic config fragment. On first use, the Skill should inspect the current agent host's MCP documentation, back up any existing config, register both entries using the host's supported mechanism, reload the agent and verify both servers. It should not ask the user to edit config manually unless the host cannot be identified or safely configured.
 
 ## Payload attachment and validation scripts
 
