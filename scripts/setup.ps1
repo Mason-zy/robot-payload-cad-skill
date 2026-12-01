@@ -64,11 +64,19 @@ if (-not $SkipOptional) {
 & $Py -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv; print('CAD, MuJoCo, mesh and reporting imports: OK')"
 if ($LASTEXITCODE -ne 0) { throw "Runtime import check failed." }
 
-# Cache the external CAD MCP package. Registration is performed by the agent host, not by this installer.
+# Cache both external MCP packages in isolated uv tool environments.
 $Uv=Join-Path $Venv "Scripts\uv.exe"
 if (Test-Path $Uv) {
   & $Uv tool run --python 3.12 build123d-mcp@latest --version
-  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp and install it when the agent host supports MCP." }
+  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp." }
+
+  # The general MuJoCo MCP currently uses the MCP v1 FastMCP API.
+  # Keep it isolated with mcp<2; build123d-mcp has its own MCP v2 environment.
+  & $Uv tool run --python 3.12 --with "mcp<2" --from "git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server" mujoco-mcp --help
+  if ($LASTEXITCODE -ne 0) { Write-Warning "MuJoCo MCP package preflight failed. See references/mcp-integrations.md." }
+
+  & $Py (Join-Path $PSScriptRoot "write_mcp_config.py") --uv $Uv --output (Join-Path $EnvRoot "mcp-config.json") --python-version 3.12
+  if ($LASTEXITCODE -ne 0) { throw "Could not write MCP config fragment." }
 }
 
 if (-not $SkipDesktopApps) {
