@@ -177,6 +177,10 @@ Required checks:
 - Assembly transforms are recorded and reproducible.
 - Report mass only when material density or measured mass is available.
 
+Use scripts/validate_step_assembly.py for a repeatable exact STEP-vs-STEP static fit check. The reference STEP should be a keep-out envelope, or the robot geometry with intentional mating-contact regions excluded. Example:
+  
+      python scripts/validate_step_assembly.py --reference-step assets/robot/keepout.step --payload-step cad/payload_mount.step --translation-mm "0 0 0" --rotation-deg "0 0 0" --minimum-clearance-mm 1.0 --output reports/static_fit.json
+
 Use build123d's shape validity, distance/intersection, and Compound assembly APIs. See:
 - https://build123d.readthedocs.io/en/latest/how_to/assemblies.html
 - https://build123d.readthedocs.io/en/latest/how_to/import_export.html
@@ -200,6 +204,7 @@ Dynamic validation is required before claiming that a module is safe across robo
 11. Record model file, timestep, initial state, trajectory/controller source, contact pairs, contact distance, time/pose, and simulation limitations.
 
 Scripts available:
+- scripts/validate_step_assembly.py: exact STEP static interference and clearance check.
 - scripts/inspect_mjcf.py: inspect model body/joint names and state dimensions.
 - scripts/attach_payload.py: create a derived MJCF copy and attach a fixed payload mesh.
 - scripts/scan_mujoco_contacts.py: evaluate supplied qpos samples and report payload contacts.
