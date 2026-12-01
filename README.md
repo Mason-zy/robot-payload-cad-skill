@@ -67,7 +67,7 @@ FreeCAD is an optional desktop review application and is not required for headle
 MCP server source code is deliberately not copied into this repository. Use the addresses in [references/mcp-integrations.md](references/mcp-integrations.md) and install only the server(s) needed by the current agent host:
 
 - CAD authoring / measurement: https://github.com/pzfreo/build123d-mcp
-- Unitree-specific MuJoCo integration: https://github.com/shaoxiang/unitree-mujoco-mcp
+- Unitree-specific MuJoCo integration: https://github.com/ros-claw/unitree-mujoco-mcp
 - General MuJoCo simulation alternative: https://github.com/Rongxuan-Zhou/mujoco-mcp-server
 - Official Unitree MuJoCo models (not an MCP server): https://github.com/unitreerobotics/unitree_mujoco
 
