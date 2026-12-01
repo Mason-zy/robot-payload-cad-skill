@@ -43,12 +43,6 @@ uv tool run --python 3.12 --with "mcp<2" --from git+https://github.com/Rongxuan-
 
 Rendering is disabled in the MCP process using `MUJOCO_MCP_NO_RENDER=1` for reliable headless operation. Use the separately installed MuJoCo viewer/Studio for interactive visualization.
 
-## Optional Unitree-specific MCP
-
-Repository: https://github.com/ros-claw/unitree-mujoco-mcp
-
-Install only when the selected robot variant and robot-specific controller/control tools are required. Inspect the current source, model paths, supported variants, platform requirements, license and tool list before installing. Keep it isolated from MCP v2 dependencies.
-
 ## Official robot model source (not an MCP server)
 
 https://github.com/unitreerobotics/unitree_mujoco
