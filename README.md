@@ -88,6 +88,19 @@ These scripts do not replace the MCP servers:
 - The scripts prepare the robot-specific derived model and reproducible pose scans.
 - mujoco-mcp-server runs physics/trajectory tests and contact analysis.
 
+
+Example static fit check (confirm that both STEP files use millimetres and are already placed in the same assembly coordinate frame):
+
+```powershell
+.\.robot-payload-cad\.venv\Scripts\python.exe .\scripts\check_step_interference.py `
+  --part-a .\assets\robot\robot_back.step `
+  --part-b .\artifacts\lidar_mount.step `
+  --minimum-clearance 0.5 --unit-label mm `
+  --report .\artifacts\reports\static-fit.json
+```
+
+The 0.5 mm value is only an example. Select the required clearance from the actual interface, printer/process and engineering requirements.
+
 ## First run
 
 In the folder containing the official robot CAD/MJCF and device information, ask your agent:
