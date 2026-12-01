@@ -2,7 +2,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-DESTINATION="${HOME}/.agents/skills/robot-payload-cad"
+DESTINATION="${HOME}/.agents/skills/robot-payload-cad-skill"
 WORKSPACE="."
 SKIP_RUNTIME=0
 SKIP_DESKTOP_APPS=0
@@ -35,6 +35,6 @@ if [[ "$SKIP_RUNTIME" -eq 0 ]]; then
 fi
 
 echo "Refresh the current agent's Skill discovery."
-echo "Skill name: robot-payload-cad"
-echo "Runtime: $WORKSPACE_ROOT/.robot-payload-cad"
+echo "Skill name: robot-payload-cad-skill"
+echo "Runtime: $WORKSPACE_ROOT/.robot-payload-cad-skill"
 echo "External MCP addresses are listed in references/mcp-integrations.md; no MCP server source is bundled here."
