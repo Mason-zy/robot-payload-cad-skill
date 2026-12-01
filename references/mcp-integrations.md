@@ -1,28 +1,65 @@
-# External MCP integrations
+# MCP integrations
 
-MCP server source code is intentionally not included in this repository. The Skill provides external project addresses; the agent should inspect each project's current README and install only what the selected task and host require.
+The complete workflow uses two external local stdio MCP servers. Their source code is not vendored into this repository; the installer caches them in isolated uv tool environments and writes a generic config fragment.
 
-## CAD authoring
+## 1. build123d-mcp — required CAD authoring server
 
-**build123d MCP**
+Repository: https://github.com/pzfreo/build123d-mcp
 
-https://github.com/pzfreo/build123d-mcp
+Use this as the primary CAD authoring toolbox:
+- persistent build123d modelling session
+- incremental feature construction and repair
+- interactive preview/rendering
+- geometry measurement and feature inspection
+- STEP/STL export and validation
 
-Provides incremental parametric CAD authoring, rendering, measurement, repair and STEP/STL export through build123d/OpenCascade. The upstream project supports local stdio installation via uv. The runtime installer performs a package preflight/cache step; the current agent host still needs its own MCP registration.
+The installer preflights/caches the upstream package using:
 
-## Unitree robot simulation
+    uv tool run --python 3.12 build123d-mcp@latest --version
 
-**Unitree MuJoCo MCP**
+MCP launch entry:
 
-https://github.com/ros-claw/unitree-mujoco-mcp
+    command: /absolute/path/to/uv
+    args: ["tool", "run", "--python", "3.12", "build123d-mcp@latest"]
 
-Use when the selected robot variant and required controller/simulation features are supported. Inspect the current source, model paths, supported variants, platform requirements and tool list before installing.
+Read the current upstream README and tool list before changing the command or assuming tool names.
 
-## General MuJoCo alternative
+## 2. mujoco-mcp-server — required robot simulation server
 
-https://github.com/Rongxuan-Zhou/mujoco-mcp-server
+Repository: https://github.com/Rongxuan-Zhou/mujoco-mcp-server
 
-A general-purpose MuJoCo MCP alternative. Check its current operating-system and rendering requirements before choosing it.
+Use this general-purpose MuJoCo MCP for:
+- loading MJCF models
+- running simulation steps
+- inspecting contacts
+- evaluating trajectories
+- batch/sweep tests and simulation analysis
+
+The current upstream server uses the MCP v1 FastMCP API. The CAD MCP uses MCP SDK v2. The installer therefore launches MuJoCo MCP in a separate uv tool environment constrained with mcp<2. Do not merge both servers into one Python environment.
+
+The headless launch entry is:
+
+    command: /absolute/path/to/uv
+    args:
+      - tool
+      - run
+      - --python
+      - "3.12"
+      - --with
+      - "mcp<2"
+      - --from
+      - git+https://github.com/Rongxuan-Zhou/mujoco-mcp-server
+      - mujoco-mcp
+    env:
+      MUJOCO_MCP_NO_RENDER: "1"
+
+Rendering is disabled in the MCP process for reliable headless operation. Use the separately installed MuJoCo viewer/Studio for interactive visualization.
+
+## Optional Unitree-specific MCP
+
+Repository: https://github.com/ros-claw/unitree-mujoco-mcp
+
+Install only when the selected robot variant and its robot-specific controller/control tools are required. Inspect the current source, model paths, supported variants, platform requirements, license and tool list before installing. It also uses the older FastMCP API; isolate it from MCP v2 dependencies.
 
 ## Official robot model source (not an MCP server)
 
@@ -30,14 +67,14 @@ https://github.com/unitreerobotics/unitree_mujoco
 
 Use this as an official model/simulation source. Inspect the exact robot variant, MJCF files and mesh dependencies; do not assume that all model revisions match the user's hardware.
 
-## Installation policy
+## Installation and registration policy
 
-1. Check whether the current agent already has suitable CAD/MuJoCo tools. Do not install duplicate servers.
-2. Read the external repository's current installation instructions; do not assume its command or configuration has not changed.
-3. Prefer build123d MCP for CAD authoring. Add Unitree MuJoCo MCP only when the task requires its robot-specific controls or simulation tools.
-4. Register servers using the current agent host's documented MCP mechanism. Do not assume a vendor-specific config path or silently overwrite existing config.
-5. Verify the server appears in the agent's tool list and call a harmless inspection tool before relying on it.
-6. If the host cannot register MCP servers automatically, give the exact repository address and minimal host-specific setup steps.
-7. Never copy external MCP server source code into this Skill repository. Local Python dependencies and deterministic helper scripts are installed by the setup scripts.
+1. Run scripts/install.ps1 (Windows) or scripts/install.sh (Linux/macOS). The setup caches both required MCP packages and writes .robot-payload-cad/mcp-config.json.
+2. Inspect the current agent host's MCP documentation and register both entries from that config. Host configuration paths and formats differ; do not assume a vendor-specific path.
+3. If the host already has a suitable server, inspect its version and avoid duplicate entries.
+4. Back up existing host configuration before editing. Never overwrite unrelated MCP entries.
+5. Reload the agent and verify both servers appear and their tools are callable.
+6. If the host cannot register MCP servers automatically, ask which host/config file to target only after inspecting the available local configuration.
+7. Never upload private robot/device CAD to external MCP services. These servers should run locally over stdio.
 
-MCP is a tool transport, not the source of engineering truth. Final claims must be backed by CAD geometry checks, MuJoCo output, source provenance and stated limitations.
+MCP is a tool transport, not engineering evidence. Final claims must be backed by CAD geometry checks, MuJoCo output, source provenance and stated limitations.
