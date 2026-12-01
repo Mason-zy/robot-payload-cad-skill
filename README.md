@@ -18,7 +18,7 @@ Agent-neutral Skill following the [Agent Skills specification](https://agentskil
 
 ## Install the Skill and the complete local toolchain
 
-The installer provisions the Skill, Python runtime, CAD/physics/mesh/report dependencies, caches both MCP servers in isolated uv environments, and attempts to install desktop viewers/slicer where the platform supports installation.
+The installer provisions the Skill, Python runtime, CAD/physics/mesh/report dependencies, attempts to cache both MCP servers in isolated uv environments, and attempts to install desktop viewers/slicer where the platform supports installation.
 
 ### Windows
 
@@ -49,8 +49,8 @@ bash ./scripts/install.sh --workspace /path/to/robot-payload-project
 3. Installs Python CAD, geometry, mesh, physics, plotting and PDF dependencies from requirements.txt.
 4. Attempts to install OCP-VSCode preview and CoACD convex decomposition.
 5. Attempts to install FreeCAD (STEP review) and OrcaSlicer (print/layer preview).
-6. Uses uv to cache build123d-mcp.
-7. Uses uv to cache mujoco-mcp-server with mcp<2 in its own isolated tool environment.
+6. Uses uv to cache build123d-mcp when the upstream package can be resolved.
+7. Uses uv to cache mujoco-mcp-server with mcp<2 in its own isolated tool environment when the upstream repository and dependencies are available.
 8. Writes a generic MCP configuration fragment to .robot-payload-cad/mcp-config.json.
 
 The Python environment is isolated in the project workspace. Desktop apps are installed only when the OS package manager supports them. Use -SkipDesktopApps / --skip-desktop-apps or -SkipOptional / --skip-optional to skip optional GUI or preview components.
