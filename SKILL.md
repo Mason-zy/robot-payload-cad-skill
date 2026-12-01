@@ -1,5 +1,7 @@
 ---
-name: robot-payload-cad
+name: robot-payload-cad-skill
+license: MIT
+compatibility: Requires Python 3.11 or 3.12 and local file/terminal access. MCP support is optional but recommended for agent-driven CAD and MuJoCo tool use.
 description: Agent-neutral engineering workflow for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots. Use for lidar, camera, scanner, sensor, tool, battery and accessory brackets; parametric CAD; STEP/mesh import/export; static fit and interference checks; MJCF/MuJoCo attachment; motion-pose collision scans; and 3D-print preparation. Uses headless build123d/OpenCascade and MuJoCo; SolidWorks is optional.
 ---
 
