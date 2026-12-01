@@ -1,4 +1,0 @@
-interface:
-  display_name: "Robot Payload CAD"
-  short_description: "Design and validate robot payload mounts with headless CAD and simulation"
-  default_prompt: "Inspect my robot and device files, identify missing engineering inputs, then guide me through parametric CAD, fit checks, MuJoCo collision validation, and export."
