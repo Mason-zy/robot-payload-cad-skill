@@ -9,10 +9,14 @@
 
 ## MuJoCo
 
-Open an MJCF XML with the MuJoCo viewer if the installed package supports it:
+For a scene that contains the requested behaviour in MJCF, use the installed viewer:
 `python -m mujoco.viewer --mjcf path/to/model.xml`
 
-For portable sharing, include the complete asset directory or create a self-contained MJZ package. Do not send only an XML that references missing relative mesh paths.
+When the motion depends on a separate controller or phase script, launch its viewer entry point and give the user the same start command or launcher. Include the XML, relative assets, and required driver in the delivered directory or archive. Load the delivered scene with those assets to verify portability.
+
+## Interactive handoff
+
+When asked to open or play a simulation, launch the native viewer where available and verify the window. For a requested single playback, verify the required phases and the final state from simulation state, a run log, or the actual viewer. Hold the final state in the open window so the user can orbit it. Explain the relevant controls for that viewer.
 
 ## Explain what was actually produced
 
@@ -20,7 +24,7 @@ Tell the user:
 - exact output paths
 - which viewer opens each format
 - how to start the viewer
-- whether a viewer was actually launched or merely recommended
-- what checks ran and what did not
+- the verified viewer state when an interactive launch was requested
+- the validation performed and any remaining limits
 
 Never claim a browser viewer is hosted or accessible unless you launched it and verified the URL.

@@ -47,17 +47,17 @@ The installer provisions a project-local environment at `.robot-payload-cad/.ven
 
 It also attempts to install OCP-VSCode preview, CoACD convex decomposition, FreeCAD for STEP inspection, and OrcaSlicer for print/layer preview.
 
-The installer caches two external MCP servers in separate uv environments:
+The installer attempts to cache two external MCP servers in separate uv environments:
 - build123d-mcp for CAD authoring and measurement
 - mujoco-mcp-server for simulation, trajectory and contact analysis (isolated with mcp<2)
 
-It writes a generic MCP fragment to `.robot-payload-cad/mcp-config.json`. This is not a host-specific config file. When the Skill runs, the agent should inspect the current host's documented MCP mechanism, back up the existing config, merge the two entries without overwriting unrelated servers, reload and verify both tools. Ask the user only if the host cannot be identified or safely configured.
+It writes a generic MCP fragment to `.robot-payload-cad/mcp-config.json`. Use the host's supported configuration mechanism when a new registration is needed. See [MCP integrations](mcp-integrations.md) for registration and local fallback.
 
 ## MCP setup
 
 MCP server source code is not bundled in this repository. See `references/mcp-integrations.md` for external repository addresses and installation details. The optional Unitree-specific MCP should be installed only when its robot-specific controller features are required.
 
-If the host does not support MCP, use the local Python scripts for STEP validation, MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible external controller/MCP or a validated control sequence.
+The local Python runtime supports CAD, STEP validation, MJCF inspection, payload attachment, and sampled-pose or controller-driven simulation. For a controller-driven test, record the control sequence and the conditions it represents.
 
 ## Security and engineering boundary
 

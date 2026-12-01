@@ -1,6 +1,6 @@
 # robot-payload-cad-skill
 
-Agent-neutral Skill following the [Agent Skills specification](https://agentskills.io/specification) for designing and validating modular payload mounts for Unitree quadrupeds and similar mobile robots.
+Agent-neutral Skill following the [Agent Skills specification](https://agentskills.io/specification) for parametric robot payload mounts, reference-image reconstruction, and standalone articulated mechanisms.
 
 **Default stack:** build123d / OpenCascade + MuJoCo + mesh processing + two external MCP servers. SolidWorks is optional. The Skill follows the open Agent Skills directory format and is not tied to one AI agent vendor.
 
@@ -10,6 +10,7 @@ Agent-neutral Skill following the [Agent Skills specification](https://agentskil
 - Headless parametric CAD with build123d/OpenCascade.
 - Incremental CAD authoring, rendering, measurement and STEP/STL export through build123d-mcp.
 - Robot payload attachment to a derived MJCF model.
+- Standalone assembly and motion validation with an explicit test fixture and documented concept assumptions. [Standalone workflow](references/concept-and-standalone.md)
 - Static geometry, fit, interference and clearance validation.
 - MuJoCo pose scans, physics simulation, trajectory and contact analysis.
 - CoACD convex decomposition when the platform has a compatible package.
@@ -69,24 +70,22 @@ The servers use separate uv tool environments:
 - The current mujoco-mcp-server uses the older FastMCP API, so its isolated environment is constrained to mcp<2.
 - Do not combine these dependencies into the same Python environment.
 
-The installer writes a generic config fragment. On first use, the Skill should inspect the current agent host's MCP documentation, back up any existing config, register both entries using the host's supported mechanism, reload the agent and verify both servers. It should not ask the user to edit config manually unless the host cannot be identified or safely configured.
+The installer writes a generic config fragment for hosts that need a new registration. Reuse working tools or the local Python runtime for modelling and simulation. [MCP integrations](references/mcp-integrations.md)
 
 ## Payload attachment and validation scripts
 
-The repository includes local Python scripts for deterministic robot-specific preparation:
+The repository includes local Python scripts for deterministic model preparation and validation:
 
 - scripts/preflight.py — find local CAD/MJCF/datasheet files and check dependencies.
 - scripts/validate_step_assembly.py — exact STEP-vs-STEP static interference and clearance fallback.
+- scripts/check_step_export.py — reimport a delivered STEP and compare its solid count, bounds, and validity with the source assembly.
 - scripts/inspect_mjcf.py — inspect actual body, joint and actuator names.
 - scripts/check_step_interference.py — compare two positioned STEP files for B-Rep validity, positive-volume overlap and minimum clearance.
 - scripts/attach_payload.py — copy a robot model tree and attach a payload collision mesh to a derived MJCF.
 - scripts/scan_mujoco_contacts.py — sample supplied qpos states and report payload-related contacts.
 - scripts/create_demo_mount.py — generate a generic four-hole plate for environment smoke testing.
 
-These scripts do not replace the MCP servers:
-- build123d-mcp authors and measures the CAD.
-- The scripts prepare the robot-specific derived model and reproducible pose scans.
-- mujoco-mcp-server runs physics/trajectory tests and contact analysis.
+The scripts also run with the local build123d and MuJoCo runtimes. The MCP servers provide interactive CAD and simulation tooling when available.
 
 
 Example static fit check (confirm that both STEP files use millimetres and are already placed in the same assembly coordinate frame):
@@ -100,6 +99,12 @@ Example static fit check (confirm that both STEP files use millimetres and are a
 ```
 
 The 0.5 mm value is only an example. Select the required clearance from the actual interface, printer/process and engineering requirements.
+
+For each delivered assembly, pass the solid count and bounding-box corners measured on the source CAD to the STEP export check. The numbers below illustrate the argument order.
+
+```text
+python scripts/check_step_export.py assembly.step --expected-solids 2 --expected-bounds-mm -30 -12 -8 30 12 22 --report reports/step-export.json
+```
 
 ## First run
 

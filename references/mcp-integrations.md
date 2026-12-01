@@ -1,6 +1,6 @@
 # External MCP integrations
 
-The complete workflow uses two external local stdio MCP servers. Their source code is not vendored into this repository. The installer caches each server in a separate uv tool environment and writes a generic configuration fragment to `.robot-payload-cad/mcp-config.json`.
+The installer attempts to cache two external local stdio MCP servers in separate uv tool environments and writes a generic configuration fragment to `.robot-payload-cad/mcp-config.json`. The workspace's build123d or MuJoCo Python runtime can also run the corresponding CAD or simulation work.
 
 ## 1. build123d-mcp — CAD authoring
 
@@ -19,7 +19,7 @@ The installer preflights the upstream package using:
 uv tool run --python 3.12 build123d-mcp@latest --version
 ```
 
-The current agent host must register the generated stdio entry using its own documented MCP configuration mechanism.
+Use the host's documented mechanism when the CAD MCP needs to be registered. Restricted CAD sessions may reject filesystem or configuration imports such as `pathlib` or `yaml`. Keep the geometry builder independent of file loading. Read the parameters with the local runtime and pass resolved values through the supported CAD tool interface, or build locally and import the resulting STEP for inspection.
 
 ## 2. mujoco-mcp-server — robot simulation and analysis
 
@@ -51,12 +51,10 @@ Use this as an official model/simulation source. Inspect the exact robot variant
 
 ## Registration policy
 
-1. Run the repository installer. It caches both required MCP packages and writes `.robot-payload-cad/mcp-config.json`.
-2. The agent should inspect the current host's MCP documentation and register both entries from that config. Back up the existing configuration and preserve unrelated servers. Host configuration paths and formats differ; do not assume a vendor-specific path.
-3. If the host already has a suitable server, inspect its version and avoid duplicate entries.
-4. Back up existing host configuration before editing. Never overwrite unrelated MCP entries.
-5. Reload the agent and verify both servers appear and their tools are callable.
-6. If the host cannot register MCP servers automatically or the configuration target is ambiguous, ask the user one focused question and provide the exact repository/config details.
-7. Never upload private robot/device CAD to external MCP services. Both servers should run locally over stdio.
+1. Reuse suitable servers already available to the host. Use the installer when provisioning is needed.
+2. If the task requires a new registration, use the host's documented mechanism. Back up existing configuration and preserve unrelated entries.
+3. Reload if the host requires it, then verify the relevant tool with a small CAD or simulation operation.
+4. Use the local runtime if registrations are unavailable or would unnecessarily interrupt the work. Ask for host details only when configuration itself is required to proceed.
+5. Keep private robot and device CAD local. These servers run over stdio.
 
 MCP is a tool transport, not engineering evidence. Final claims must be backed by CAD geometry checks, MuJoCo output, source provenance and stated limitations.
