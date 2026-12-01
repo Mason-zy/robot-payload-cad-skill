@@ -6,38 +6,27 @@ This repository follows the open Agent Skills directory format. The Skill is not
 
 Windows:
 
-```powershell
-git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
-cd robot-payload-cad-skill
-.\scripts\install.ps1
-```
+    git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
+    cd robot-payload-cad-skill
+    .\scripts\install.ps1
 
 Linux/macOS:
 
-```bash
-git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
-cd robot-payload-cad-skill
-bash ./scripts/install.sh
-```
+    git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
+    cd robot-payload-cad-skill
+    bash ./scripts/install.sh
 
 If the host uses a non-default Skill directory, pass it explicitly:
 
-Windows:
+Windows: .\scripts\install.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad"
 
-```powershell
-.\scripts\install.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad-skill"
-```
+Linux/macOS: bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad
 
-Linux/macOS:
-
-```bash
-bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill
-```
-The default is `~/.agents/skills/robot-payload-cad-skill`, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
+The default is ~/.agents/skills/robot-payload-cad, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
 
 ## Runtime installed
 
-The installer provisions a project-local environment at `.robot-payload-cad/.venv` with:
+The installer provisions a project-local environment at .robot-payload-cad/.venv with:
 
 - build123d + OpenCascade for parametric B-Rep CAD
 - MuJoCo for robot kinematics, physics and contacts
@@ -46,10 +35,11 @@ The installer provisions a project-local environment at `.robot-payload-cad/.ven
 - PyYAML for parameter files
 - Matplotlib for plots/reports
 - pypdf for datasheet/drawing text extraction
-- uv for launching external Python MCP packages
+- uv for isolated external MCP tool environments
 
 It also attempts to install:
-- build123d-mcp through its upstream uv package runner
+- build123d-mcp for incremental CAD authoring and preview
+- mujoco-mcp-server for robot simulation, trajectory and contact analysis (isolated with mcp<2 because it currently uses the older FastMCP API)
 - OCP-VSCode preview integration
 - CoACD convex decomposition (wheel availability varies)
 - FreeCAD for STEP inspection
@@ -59,15 +49,15 @@ If a desktop app or optional wheel cannot be installed on the current OS, the in
 
 ## MCP setup
 
-MCP server source code is not bundled in this repository. The Skill lists external project addresses in `references/mcp-integrations.md`.
+The setup script writes .robot-payload-cad/mcp-config.json with two stdio server entries:
+- build123d-mcp: CAD authoring, preview, measurement and export.
+- mujoco-mcp: MJCF simulation, contacts and trajectory analysis.
 
-- The CAD authoring MCP can be cached by the runtime installer using `uv tool run`.
-- The Unitree-specific MuJoCo MCP should be installed only when its current model/controller support is required.
-- The agent should inspect the current host's MCP documentation and register external servers using that host's supported mechanism.
-- Do not assume a vendor-specific JSON key, CLI command or config path. Never silently overwrite existing MCP configuration.
-- Verify that the server appears in the agent's tool list and run a harmless inspection call before relying on it.
+The installer does not assume one universal host configuration path. The agent should inspect the current host's documented MCP registration method, merge both entries without overwriting unrelated servers, reload the host, and verify the tools are connected.
 
-If the host does not support MCP, use the local Python scripts for STEP validation, MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible external controller/MCP or an explicit control sequence.
+The MuJoCo MCP uses a separate uv environment constrained to mcp<2. Do not install its FastMCP dependency into the same environment as the CAD MCP's MCP SDK v2.
+
+If the host does not support MCP, use build123d Python and the local scripts for MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible simulator/MCP or an explicit control sequence.
 
 ## Security and engineering boundary
 
