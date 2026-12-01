@@ -7,7 +7,7 @@ This Skill does not vendor MCP server source code. It provides repository addres
 - **CAD modelling / measurement:** https://github.com/pzfreo/build123d-mcp
   - Local STDIO server using the build123d CAD engine.
   - Useful for incremental feature modelling, preview, geometry measurement and STEP/STL export.
-- **Unitree robot simulation:** https://github.com/shaoxiang/unitree-mujoco-mcp
+- **Unitree robot simulation:** https://github.com/ros-claw/unitree-mujoco-mcp
   - Unitree-oriented MuJoCo integration. Inspect the repository's current README, source origin, supported robot variants and model paths before installing.
 - **General MuJoCo simulation:** https://github.com/Rongxuan-Zhou/mujoco-mcp-server
   - General-purpose simulation, contacts, trajectories and analysis. Check platform/rendering requirements before choosing it.
