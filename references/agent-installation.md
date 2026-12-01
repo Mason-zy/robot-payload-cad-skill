@@ -22,9 +22,17 @@ bash ./scripts/install.sh
 
 If the host uses a non-default Skill directory, pass it explicitly:
 
-- Windows: `.\scripts\install.ps1 -Destination `"C:\path\to\agent\skills\robot-payload-cad-skill"`
-- Linux/macOS: `bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill`
+Windows:
 
+```powershell
+.\scripts\install.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad-skill"
+```
+
+Linux/macOS:
+
+```bash
+bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill
+```
 The default is `~/.agents/skills/robot-payload-cad-skill`, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
 
 ## Runtime installed
