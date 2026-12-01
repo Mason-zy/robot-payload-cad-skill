@@ -1,10 +1,9 @@
 param(
-  [string]$Destination = (Join-Path $HOME ".agents\skills\robot-payload-cad"),
+  [string]$Destination = (Join-Path $HOME ".agents\skills\robot-payload-cad-skill"),
   [string]$Workspace = ".",
   [switch]$SkipRuntime,
   [switch]$SkipDesktopApps,
-  [switch]$SkipOptional,
-  [switch]$SkipMcpRegistration
+  [switch]$SkipOptional
 )
 $ErrorActionPreference="Stop"
 $RepoRoot=(Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -23,19 +22,7 @@ if (-not $SkipRuntime) {
   if ($LASTEXITCODE -ne 0) { throw "Runtime setup failed." }
 }
 
-if (-not $SkipRuntime -and -not $SkipMcpRegistration) {
-  $EnvRoot=Join-Path $WorkspaceRoot ".robot-payload-cad"
-  $Py=Join-Path $EnvRoot ".venv\Scripts\python.exe"
-  $Uv=Join-Path $EnvRoot ".venv\Scripts\uv.exe"
-  if (-not (Test-Path $Py)) { throw "Provisioned Python runtime not found: $Py" }
-  if (-not (Test-Path $Uv)) { throw "uv executable not found: $Uv" }
-  $Register=Join-Path $Destination "scripts\register_mcp.py"
-  $Server=Join-Path $Destination "mcp_server\server.py"
-  & $Py $Register --python $Py --server $Server --uv $Uv --runtime-dir $EnvRoot
-  if ($LASTEXITCODE -ne 0) { throw "MCP installation/registration failed." }
-}
-
 Write-Host "Refresh the current agent's Skill discovery."
-Write-Host "Skill name: robot-payload-cad"
+Write-Host "Skill name: robot-payload-cad-skill"
 Write-Host "Runtime: $(Join-Path $WorkspaceRoot '.robot-payload-cad')"
-Write-Host "If no MCP host was auto-detected, use the generated mcp-config.json to register both local tools."
+Write-Host "External MCP addresses are listed in references\mcp-integrations.md; no MCP server source is bundled here."
