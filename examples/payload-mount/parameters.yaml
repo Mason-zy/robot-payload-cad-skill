@@ -1,0 +1,32 @@
+# Example only. Replace all placeholders with confirmed robot/device data.
+project:
+  robot_model: "REPLACE_WITH_EXACT_UNITREE_VARIANT"
+  module_name: "payload_mount_concept"
+  design_status: "concept"
+units:
+  cad_length: mm
+  simulation_length: m
+robot:
+  cad_file: null
+  mjcf_file: null
+  attachment_body: null
+mount_frame:
+  parent_frame: null
+  translation_mm: null
+  rotation_deg_xyz: null
+interface:
+  hole_pattern_mm: []
+  thread: null
+  usable_depth_mm: null
+payload:
+  device_model: null
+  envelope_mm: null
+  mass_kg: null
+  cog_mm: null
+manufacturing:
+  process: "FDM"
+  material: null
+  printer: null
+validation:
+  minimum_clearance_mm: null
+  motion_trajectory_csv: null
