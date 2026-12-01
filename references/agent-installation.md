@@ -1,95 +1,69 @@
 # Agent-neutral installation
 
-This repository follows the open Agent Skills directory format. The Skill content is not tied to a specific model vendor, agent product, CLI or editor. The agent host chooses its own Skill discovery directory and MCP configuration format.
+This repository follows the open Agent Skills directory format. The Skill is not tied to a model vendor, agent product, CLI or editor. The host chooses its own Skill discovery directory and MCP configuration format.
 
 ## Install
 
 Windows:
 
-§§§powershell
+```powershell
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
 .\scripts\install.ps1
-§§§
+```
 
 Linux/macOS:
 
-§§§bash
+```bash
 git clone https://github.com/Mason-zy/robot-payload-cad-skill.git
 cd robot-payload-cad-skill
 bash ./scripts/install.sh
-§§§
+```
 
-If the host uses a non-default Skill directory:
+If the host uses a non-default Skill directory, pass it explicitly:
 
-Windows: §.\scripts\install.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad"§
+- Windows: `.scriptsinstall.ps1 -Destination "C:\path\to\agent\skills\robot-payload-cad-skill"`
+- Linux/macOS: `bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad-skill`
 
-Linux/macOS: §bash ./scripts/install.sh --destination /path/to/agent/skills/robot-payload-cad§
+The default is `~/.agents/skills/robot-payload-cad-skill`, a convention rather than a universal requirement. Use the directory documented by the selected agent host.
 
-The default directory is §~/.agents/skills/robot-payload-cad§, but this is a convention, not a universal requirement. Use the directory documented by the selected agent host.
+## Runtime installed
 
-## What is installed
+The installer provisions a project-local environment at `.robot-payload-cad/.venv` with:
 
-The installer copies the Skill and provisions a project-local environment at §.robot-payload-cad/.venv§.
+- build123d + OpenCascade for parametric B-Rep CAD
+- MuJoCo for robot kinematics, physics and contacts
+- NumPy + SciPy for numerical work
+- trimesh for mesh inspection/conversion
+- PyYAML for parameter files
+- Matplotlib for plots/reports
+- pypdf for datasheet/drawing text extraction
+- uv for launching external Python MCP packages
 
-Core Python dependencies:
-- build123d and OpenCascade
-- MuJoCo
-- NumPy and SciPy
-- trimesh
-- PyYAML
-- Matplotlib
-- pypdf
-- uv
-- official MCP Python SDK
-
-Additional components attempted:
-- build123d-mcp through §uv tool run§
-- bundled robot-payload-cad MCP server
+It also attempts to install:
+- build123d-mcp through its upstream uv package runner
 - OCP-VSCode preview integration
-- CoACD convex decomposition (platform wheel availability varies)
+- CoACD convex decomposition (wheel availability varies)
 - FreeCAD for STEP inspection
 - OrcaSlicer for print/layer preview
 
-If a desktop app or optional wheel cannot be installed on the current OS, the installer reports the gap and keeps the headless CAD/physics runtime available.
+If an optional package or desktop app is unavailable on the current OS, the installer reports the gap. The headless CAD and MuJoCo runtime remains available.
 
-## MCP registration
+## MCP setup
 
-The installer attempts to register two local stdio servers:
-- §build123d-mcp§ for incremental CAD authoring, preview, measurement and export.
-- §robot-payload-cad§ for STEP checks, MJCF payload attachment and MuJoCo contact validation.
+MCP server source code is not bundled in this repository. The Skill lists the external project addresses in `references/mcp-integrations.md`.
 
-It detects selected common host CLIs/configs. Other hosts may use a different config path or wrapper. The generic JSON fragment is written to §.robot-payload-cad/mcp-config.json§:
+- The CAD authoring MCP can be cached by the runtime installer using `uv tool run`.
+- The Unitree-specific MuJoCo MCP should be installed only when its current model/controller support is required.
+- The agent should inspect the current host's MCP documentation and register external servers using that host's supported mechanism.
+- Do not assume a vendor-specific JSON key, CLI command or config path. Never silently overwrite existing MCP configuration.
+- Verify that the server appears in the agent's tool list and run a harmless inspection call before relying on it.
 
-§§§json
-{
-  "mcpServers": {
-    "robot-payload-cad": {
-      "command": "/absolute/path/to/python",
-      "args": ["/absolute/path/to/mcp_server/server.py"],
-      "env": {"PYTHONUNBUFFERED": "1"}
-    },
-    "build123d-mcp": {
-      "command": "/absolute/path/to/uv",
-      "args": ["tool", "run", "--python", "3.12", "build123d-mcp@latest"]
-    }
-  }
-}
-§§§
-
-Add both entries to the current host's documented MCP config if auto-registration is not supported. For hosts with a CLI-based MCP manager, use its documented stdio registration command. Do not assume all hosts use the same JSON key or config location.
-
-After registration:
-1. Restart/reload the agent.
-2. Confirm both MCP servers show as connected.
-3. Call a harmless inspection tool from each.
-4. If a server is disconnected, inspect its launch command and runtime paths before changing configuration.
+If the host does not support MCP, use the bundled Python scripts for STEP validation, MJCF inspection, payload attachment and sampled-pose contact checks. Controller-driven simulation requires a compatible external controller/MCP or an explicit control sequence.
 
 ## Security and engineering boundary
 
-- MCP servers run locally over stdio and access local file paths.
-- Review the target/output paths before running model conversion or attachment tools.
+- The local runtime uses local files; do not upload private robot/device CAD to public services.
 - Never modify the original robot MJCF; always write a derived copy.
-- Do not upload private CAD/datasheet assets to public services.
 - A connected MCP server does not mean a model is dimensionally correct or a simulation has passed.
 - Static geometry checks, sampled pose scans, and controller-driven dynamics are separate evidence levels.
