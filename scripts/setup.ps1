@@ -53,10 +53,15 @@ if (-not $SkipOptional) {
   if ($LASTEXITCODE -ne 0) { Write-Warning "CoACD unavailable for this platform/Python. Use conservative primitive or verified convex collision proxies." }
 }
 
-& $Py -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv, mcp; from mcp.server import MCPServer; print('CAD, MuJoCo, reporting and MCP imports: OK')"
+& $Py -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv; print('CAD, MuJoCo, mesh and reporting imports: OK')"
 if ($LASTEXITCODE -ne 0) { throw "Runtime import check failed." }
-& $Py -c "import runpy; runpy.run_path(r'$RepoRoot\mcp_server\server.py', run_name='mcp_server_import_check'); print('Robot Payload MCP server import: OK')"
-if ($LASTEXITCODE -ne 0) { throw "Local MCP server import check failed." }
+
+# Cache the external CAD MCP package. Registration is performed by the agent host, not by this installer.
+$Uv=Join-Path $Venv "Scripts\uv.exe"
+if (Test-Path $Uv) {
+  & $Uv tool run --python 3.12 build123d-mcp@latest --version
+  if ($LASTEXITCODE -ne 0) { Write-Warning "build123d-mcp package preflight failed. See https://github.com/pzfreo/build123d-mcp and install it when the agent host supports MCP." }
+}
 
 if (-not $SkipDesktopApps) {
   $Winget=Get-Command winget -ErrorAction SilentlyContinue
