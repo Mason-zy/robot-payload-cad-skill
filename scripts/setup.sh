@@ -43,8 +43,9 @@ fi
 if [[ ! -x "$VENV/bin/python" ]]; then "$PYTHON_BIN" -m venv "$VENV"; fi
 "$VENV/bin/python" -m pip install --upgrade pip
 "$VENV/bin/python" -m pip install -r "$REPO_ROOT/requirements.txt"
-"$VENV/bin/python" -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv, mcp; from mcp.server import MCPServer; print('CAD, MuJoCo, reporting and MCP imports: OK')"
-"$VENV/bin/python" -c "import runpy; runpy.run_path(r'$REPO_ROOT/mcp_server/server.py', run_name='mcp_server_import_check'); print('Robot Payload MCP server import: OK')"
+"$VENV/bin/python" -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv; print('CAD, MuJoCo, mesh and reporting imports: OK')"
+# Cache the external CAD MCP package. Host-specific MCP registration is left to the agent.
+"$VENV/bin/uv" tool run --python 3.12 build123d-mcp@latest --version || echo "WARNING: build123d-mcp preflight failed; see https://github.com/pzfreo/build123d-mcp" >&2
 
 if [[ "$SKIP_OPTIONAL" -eq 0 ]]; then
   "$VENV/bin/python" -m pip install ocp-vscode || echo "WARNING: OCP viewer unavailable; use FreeCAD/STEP." >&2
