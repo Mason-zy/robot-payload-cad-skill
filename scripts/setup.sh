@@ -16,16 +16,31 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 ENV_ROOT="$ROOT/.robot-payload-cad"
 VENV="$ENV_ROOT/.venv"
 mkdir -p "$ENV_ROOT"
-if [[ ! -x "$VENV/bin/python" ]]; then
-  if command -v python3.12 >/dev/null 2>&1; then
-    python3.12 -m venv "$VENV"
-  elif command -v python3.11 >/dev/null 2>&1; then
-    python3.11 -m venv "$VENV"
-  else
-    echo "Python 3.12 or 3.11 is required." >&2
-    exit 1
+
+PYTHON_BIN=""
+for candidate in python3.12 python3.11; do
+  if command -v "$candidate" >/dev/null 2>&1; then PYTHON_BIN="$(command -v "$candidate")"; break; fi
+done
+if [[ -z "$PYTHON_BIN" ]]; then
+  if command -v brew >/dev/null 2>&1; then
+    brew install python@3.12
+    PYTHON_BIN="$(brew --prefix python@3.12)/bin/python3.12"
+  elif command -v apt-get >/dev/null 2>&1 && command -v sudo >/dev/null 2>&1; then
+    sudo apt-get update
+    if sudo apt-get install -y python3.12 python3.12-venv; then
+      PYTHON_BIN="$(command -v python3.12 || true)"
+    else
+      sudo apt-get install -y python3.11 python3.11-venv
+      PYTHON_BIN="$(command -v python3.11 || true)"
+    fi
   fi
 fi
+[[ -n "$PYTHON_BIN" && -x "$PYTHON_BIN" ]] || {
+  echo "Python 3.12 or 3.11 is required. Automatic installation was unavailable; install it with the OS package manager and rerun." >&2
+  exit 1
+}
+
+if [[ ! -x "$VENV/bin/python" ]]; then "$PYTHON_BIN" -m venv "$VENV"; fi
 "$VENV/bin/python" -m pip install --upgrade pip
 "$VENV/bin/python" -m pip install -r "$REPO_ROOT/requirements.txt"
 "$VENV/bin/python" -c "import build123d, mujoco, numpy, scipy, trimesh, yaml, matplotlib, pypdf, uv, mcp; from mcp.server import MCPServer; print('CAD, MuJoCo, reporting and MCP imports: OK')"
@@ -38,14 +53,14 @@ fi
 
 if [[ "$SKIP_DESKTOP_APPS" -eq 0 ]]; then
   if command -v brew >/dev/null 2>&1; then
-    command -v FreeCAD >/dev/null 2>&1 || brew install --cask freecad || echo "WARNING: FreeCAD desktop install failed." >&2
-    command -v orcaslicer >/dev/null 2>&1 || brew install --cask orcaslicer || echo "WARNING: OrcaSlicer desktop install failed." >&2
-  elif command -v apt-get >/dev/null 2>&1; then
-    if command -v sudo >/dev/null 2>&1; then
-      command -v freecad >/dev/null 2>&1 || sudo apt-get install -y freecad || echo "WARNING: FreeCAD install failed." >&2
-    fi
+    brew list --cask freecad >/dev/null 2>&1 || brew install --cask freecad || echo "WARNING: FreeCAD desktop install failed." >&2
+    brew list --cask orcaslicer >/dev/null 2>&1 || brew install --cask orcaslicer || echo "WARNING: OrcaSlicer desktop install failed." >&2
+  elif command -v apt-get >/dev/null 2>&1 && command -v sudo >/dev/null 2>&1; then
+    command -v freecad >/dev/null 2>&1 || sudo apt-get install -y freecad || echo "WARNING: FreeCAD install failed." >&2
     if command -v flatpak >/dev/null 2>&1; then
       flatpak install --user -y flathub com.orcaslicer.OrcaSlicer || echo "WARNING: OrcaSlicer Flatpak install failed." >&2
+    else
+      echo "WARNING: Install Flatpak or OrcaSlicer manually for print/layer preview." >&2
     fi
   fi
 fi
